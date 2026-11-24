@@ -11,6 +11,7 @@ const _SOURCE_SRC_SIZE: Vector2 = Vector2(133, 266)  # 原始 133×266，瘦长
 
 # 终点位置（由 Main.gd 注入）：物品到达终点时直接不绘制
 var sink_pos: Vector2i = Vector2i(-1, -1)
+var sink_positions: Array[Vector2i] = []
 
 # items 数组由 Main.gd 注入（共享引用），元素: { pos, prev_pos, progress }
 var items: Array = []
@@ -25,7 +26,7 @@ func _draw() -> void:
 	for item in items:
 		var cur: Vector2i = item.pos
 		# 物品到达终点：直接不绘制，让它"消失在终点机器里"
-		if cur == sink_pos:
+		if cur == sink_pos or cur in sink_positions:
 			continue
 		var t: float = item.progress
 		var prev: Vector2i = item.prev_pos

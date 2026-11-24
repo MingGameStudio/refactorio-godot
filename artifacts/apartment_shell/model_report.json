@@ -1,0 +1,159 @@
+{
+  "scene": "Refactorio_Apartment_Shell",
+  "units": "metres",
+  "rooms": {
+    "1701_FrontLeft": {
+      "bounds": [
+        -5.2,
+        0.0,
+        0.0,
+        7.2
+      ],
+      "clear_size_m": [
+        5.0,
+        7.0
+      ]
+    },
+    "1702_Workshop": {
+      "bounds": [
+        0.0,
+        11.2,
+        0.0,
+        7.2
+      ],
+      "clear_size_m": [
+        11.0,
+        7.0
+      ]
+    },
+    "1703_FrontRight": {
+      "bounds": [
+        11.2,
+        16.4,
+        0.0,
+        7.2
+      ],
+      "clear_size_m": [
+        5.0,
+        7.0
+      ]
+    },
+    "1704_RearLarge": {
+      "bounds": [
+        -1.2,
+        7.2,
+        7.2,
+        13.4
+      ],
+      "clear_size_m": [
+        8.2,
+        6.0
+      ]
+    },
+    "1705_RearMiddle": {
+      "bounds": [
+        7.2,
+        11.2,
+        7.2,
+        13.4
+      ],
+      "clear_size_m": [
+        3.8,
+        6.0
+      ]
+    },
+    "1706_RearRight": {
+      "bounds": [
+        11.2,
+        16.4,
+        7.2,
+        13.4
+      ],
+      "clear_size_m": [
+        5.0,
+        6.0
+      ]
+    }
+  },
+  "doorways": [
+    {
+      "name": "1701_1702",
+      "axis": "Y",
+      "fixed": 0.0,
+      "center": 3.1,
+      "rooms": [
+        "1701_FrontLeft",
+        "1702_Workshop"
+      ]
+    },
+    {
+      "name": "1702_1703",
+      "axis": "Y",
+      "fixed": 11.2,
+      "center": 3.1,
+      "rooms": [
+        "1702_Workshop",
+        "1703_FrontRight"
+      ]
+    },
+    {
+      "name": "1702_1704",
+      "axis": "X",
+      "fixed": 7.2,
+      "center": 2.5,
+      "rooms": [
+        "1702_Workshop",
+        "1704_RearLarge"
+      ]
+    },
+    {
+      "name": "1702_1705",
+      "axis": "X",
+      "fixed": 7.2,
+      "center": 8.4,
+      "rooms": [
+        "1702_Workshop",
+        "1705_RearMiddle"
+      ]
+    },
+    {
+      "name": "1703_1706",
+      "axis": "X",
+      "fixed": 7.2,
+      "center": 13.8,
+      "rooms": [
+        "1703_FrontRight",
+        "1706_RearRight"
+      ]
+    }
+  ],
+  "dimensions": {
+    "wall_height": 2.8,
+    "wall_thickness": 0.2,
+    "floor_thickness": 0.2,
+    "door_width": 1.0,
+    "door_height": 2.2,
+    "column_width": 0.35,
+    "front_cutaway_height": 0.65
+  },
+  "counts_by_collection": {
+    "Apartment_Floors": 1,
+    "Apartment_ExteriorWalls": 11,
+    "Apartment_InteriorWalls": 14,
+    "Apartment_Columns": 10,
+    "Apartment_Doorways": 5,
+    "Apartment_Cameras": 3
+  },
+  "mesh_count": 41,
+  "total_objects": 44,
+  "validation": "All five doorway volumes unobstructed; one continuous slab with top Z=0",
+  "estimates": [
+    "Six rooms inferred from visible walls; rear-left footprint steps inward 4 m relative to front-left.",
+    "Room clear dimensions exclude wall thickness, but local column projections reduce usable floor locally.",
+    "Front parapets and first 1.3 m of workshop side partitions are 0.65 m tall for visibility.",
+    "Rear depth 6 m; side rooms width 5 m; rear divider positions and all doorway positions estimated.",
+    "Only five visible internal connections; no exterior entrance or extra partitions invented.",
+    "Columns placed at visible piers, with tops 0.05 m above walls to avoid coplanar surfaces; perspective image does not establish engineering structure."
+  ],
+  "blend_file": "C:\\Personals\\CodeBuddyProjects\\Refactorio\\refactorio-godot\\artifacts\\apartment_shell\\apartment_shell_v03.blend"
+}

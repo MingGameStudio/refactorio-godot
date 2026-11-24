@@ -85,6 +85,9 @@ var items: Array = []
 # --- 得分 ---
 var score: int = 0
 const FIRST_ORDER_STORY_KEY := &"refactorio_first_order_story_started"
+const AUTO_WORK_UNLOCKED_KEY := &"refactorio_auto_work_unlocked"
+const AUTO_WORK_STARTER_SUPPLY_KEY := &"refactorio_auto_work_starter_supplied"
+var _auto_work_unlock_pending: bool = false
 const HAPPY_FRAMES = preload("res://FemaleAssistantHappy.tres")
 const FIRST_ORDER_LINES := [
 	{"name": "徐知夏", "job_title": "厂长助理", "text": "第一单完成得不错。", "voice": preload("res://assets/audio/dialogs/firsttask/VO01.mp3")},
@@ -110,6 +113,7 @@ var _drag_path: Array = []  # 当前预览路径：元素为 {pos, dir}
 
 func _ready() -> void:
 	dialogue_ui.active_changed.connect(_on_dialogue_active_changed)
+	dialogue_ui.dialogue_finished.connect(_on_worker_unlock_dialogue_finished)
 	get_viewport().size_changed.connect(_fit_camera_to_window)
 	# 地板/装饰纹理由场景节点自带，无需运行时加载
 
@@ -142,6 +146,9 @@ func _ready() -> void:
 	add_child(grid_collision)
 	grid_collision.configure(Vector2i(COLS, ROWS), CELL)
 	occupancy.changed.connect(_sync_navigation)
+	$AutoWorker.pathfinder = _find_worker_path
+	# 在占用表和物理碰撞同步之后更新工人路线，玩家路径逻辑保持原样。
+	occupancy.changed.connect($AutoWorker.repath)
 	_init_grid()
 	$WorkshopWalls.grid_size = Vector2i(COLS, ROWS)
 	$WorkshopWalls.cell_size = CELL
@@ -158,10 +165,46 @@ func _ready() -> void:
 	_item_layer.items = items
 	# 注入终点位置，让物品到达终点时不再绘制（消失在机器里）
 	_item_layer.sink_pos = SINK_POS
+	for machine in get_packing_machines():
+		_item_layer.sink_positions.append(world_to_cell(machine.global_position))
 	_item_layer.position_sampler = _item_draw_position
 
 	# Timer 已是场景节点，连接信号
 	_tick_timer.timeout.connect(_on_tick)
+	if get_tree().root.get_meta(AUTO_WORK_UNLOCKED_KEY, false):
+		$AutoWorker.unlock_auto_work()
+		$AutoWorker.enable_auto_work()
+
+func _on_worker_unlock_dialogue_finished() -> void:
+	if not _auto_work_unlock_pending:
+		return
+	_auto_work_unlock_pending = false
+	_provide_worker_starter_box()
+	get_tree().root.set_meta(AUTO_WORK_UNLOCKED_KEY, true)
+	$AutoWorker.unlock_auto_work()
+	$AutoWorker.enable_auto_work()
+
+## 首单耗尽初始十电芯；解锁时仅提供一箱实物补给，不直接改机器库存。
+func _provide_worker_starter_box() -> void:
+	var session := get_tree().root
+	if session.get_meta(AUTO_WORK_STARTER_SUPPLY_KEY, false):
+		return
+	session.set_meta(AUTO_WORK_STARTER_SUPPLY_KEY, true)
+	# 已有可用/持有的原料就沿用，绝不复制玩家或工人手中的箱子。
+	if _box.visible or _worker.carried_box_node == _box or $AutoWorker.carried_box_node == _box:
+		return
+	if is_instance_valid(_source_machine) and (_source_machine.feeding or _source_machine.capacity > 0):
+		return
+	var previous: Sprite2D = _box
+	var refill: Sprite2D = previous.duplicate()
+	remove_child(previous)
+	previous.queue_free()
+	refill.name = "Box" # 保持玩家查找和工人的 feed_box_path 接口不变。
+	refill.position = (Vector2(refill.port_cell) + Vector2.ONE * 0.5) * refill.cell_size
+	refill.z_index = GridDepth.at_position(refill.position, GridDepth.BOX)
+	_box = refill
+	add_child(refill)
+	refill.show()
 
 func _fit_camera_to_window() -> void:
 	var viewport_size := get_viewport_rect().size
@@ -214,23 +257,24 @@ func _init_grid() -> void:
 			buildings[pos.x][pos.y]["dir"] = node.direction
 		else:
 			node.z_index = GridDepth.at_row(pos.y)
-			if type == Building.SOURCE:
+			if type == Building.SOURCE and not is_instance_valid(_source_machine):
 				SOURCE_POS = pos
 				_source_machine = node
-			elif type == Building.SINK:
+			elif type == Building.SINK and not is_instance_valid(_packing_machine):
 				SINK_POS = pos
 				if node.has_method("try_pack"):
 					_packing_machine = node
 
-	if is_instance_valid(_source_machine) and _source_machine.has_node("InputBelt"):
-		var input: Node2D = _source_machine.get_node("InputBelt")
-		_input_cell = world_to_cell(input.global_position)
-		if _in_bounds(_input_cell) and buildings[_input_cell.x][_input_cell.y].type == Building.EMPTY:
-			buildings[_input_cell.x][_input_cell.y] = {"type": Building.INPUT, "node": input}
+	for source in get_source_machines():
+		var input: Node2D = source.get_node("InputBelt")
+		var input_cell := world_to_cell(input.global_position)
+		if source == _source_machine:
+			_input_cell = input_cell
+		if _in_bounds(input_cell) and buildings[input_cell.x][input_cell.y].type == Building.EMPTY:
+			buildings[input_cell.x][input_cell.y] = {"type": Building.INPUT, "node": input}
 			input.get_node("Surface").material = _belt_material
 		else:
 			push_error("机器输入带必须位于空闲的地板格上")
-			_input_cell = Vector2i(-1, -1)
 
 	# 数据齐备后绑定滚动材质，并按实际邻接关系更新端盖/转角。
 	for x in COLS:
@@ -969,30 +1013,43 @@ func drop_carried_box() -> bool:
 	_worker._update_animation()
 	return true
 
-func is_at_shipping_port() -> bool:
+func is_at_shipping_port(actor: Node2D = null) -> bool:
+	if actor == null:
+		actor = _worker
 	var approach: Node2D = $WorkshopWalls/OutletApproach
 	var cell := world_to_cell(approach.global_position)
-	return not _worker.sprite.flip_h and world_to_cell(_worker.global_position) == cell \
+	return not actor.sprite.flip_h and world_to_cell(actor.global_position) == cell \
 		and is_cell_walkable(cell)
 
-func can_ship_carried_box() -> bool:
-	var box: Sprite2D = _worker.carried_box_node
+func is_registered_packed_box(box: Sprite2D) -> bool:
 	# 注册表证明来自本车间装箱机，不能仅凭外观或类型标签计分。
-	return not _worker.dialogue_locked and _worker.carrying_box and is_at_shipping_port() \
-		and is_instance_valid(box) and not box.is_queued_for_deletion() \
+	return is_instance_valid(box) and not box.is_queued_for_deletion() \
 		and packed_boxes.has(box) and box.get_script() == PACKED_BOX \
-		and _worker.carried_box_kind == "battery_crate" \
 		and box.get_meta("box_kind", "") == "battery_crate" and box.get_meta("battery_count", 0) == 5
 
+func can_ship_carried_box(actor: Node2D = null) -> bool:
+	if actor == null:
+		actor = _worker
+	return (actor != _worker or not _worker.dialogue_locked) and actor.carrying_box \
+		and is_at_shipping_port(actor) and actor.carried_box_kind == "battery_crate" \
+		and is_registered_packed_box(actor.carried_box_node)
+
 func _ship_carried_box() -> bool:
-	if not can_ship_carried_box():
+	return ship_carried_box(_worker)
+
+## 玩家和工人共用同一个原子发货入口，计分/音效/HUD/剧情只在此提交。
+func ship_carried_box(actor: Node2D) -> bool:
+	if not is_instance_valid(actor) or not can_ship_carried_box(actor):
 		return false
-	var box: Sprite2D = _worker.carried_box_node
+	var box: Sprite2D = actor.carried_box_node
 	# 先撤销持箱和注册状态，再移除节点；同一帧重复交付也不能重复计分。
 	packed_boxes.erase(box)
-	_worker.release_box()
-	_worker.cancel_navigation()
-	_worker._update_animation()
+	actor.release_box()
+	if actor == _worker:
+		_worker.cancel_navigation()
+		_worker._update_animation()
+	else:
+		actor.stop_moving()
 	box.get_parent().remove_child(box)
 	box.queue_free()
 	score += 1
@@ -1008,7 +1065,9 @@ func _try_first_order_dialogue() -> void:
 		return
 	# 先标记再启动 UI，防止 active_changed 等回调重复触发。
 	session.set_meta(FIRST_ORDER_STORY_KEY, true)
+	_auto_work_unlock_pending = true
 	if not dialogue_ui.start_dialogue(FIRST_ORDER_LINES, HAPPY_FRAMES):
+		_auto_work_unlock_pending = false
 		session.remove_meta(FIRST_ORDER_STORY_KEY)
 
 func _finish_left_gesture(world: Vector2) -> void:
@@ -1078,11 +1137,11 @@ func _request_box_delivery() -> void:
 
 func _on_tick() -> void:
 	# 1. 源头生成物品（直接放在源头右侧的 belt 格上，避免在源头格凭空出现）
-	var source_out_pos: Vector2i = SOURCE_POS + Vector2i(1, 0)
-	if _in_bounds(SOURCE_POS) and is_instance_valid(_source_machine) and _source_machine.has_method("consume_capacity") \
-			and _in_bounds(source_out_pos) and buildings[source_out_pos.x][source_out_pos.y].type == Building.BELT \
-			and not _has_item_at(source_out_pos) and _source_machine.consume_capacity():
-		items.append({ "pos": source_out_pos, "prev_pos": source_out_pos, "progress": 1.0 })
+	for source in get_source_machines():
+		var source_out_pos: Vector2i = world_to_cell(source.global_position) + Vector2i.RIGHT
+		if _in_bounds(source_out_pos) and buildings[source_out_pos.x][source_out_pos.y].type == Building.BELT \
+				and not _has_item_at(source_out_pos) and source.consume_capacity():
+			items.append({"pos": source_out_pos, "prev_pos": source_out_pos, "progress": 1.0})
 
 	# 2. 尝试移动所有物品（离终点近的先移动）
 	items.sort_custom(func(a, b):
@@ -1099,9 +1158,9 @@ func _on_tick() -> void:
 		var cur: Vector2i = item.pos
 		var b: Dictionary = buildings[cur.x][cur.y]
 
-		if cur == SINK_POS:
-			if item.get("kind", "cell") == "battery_set" and is_instance_valid(_packing_machine):
-				if not _packing_machine.accept_battery():
+		if b.type == Building.SINK:
+			if item.get("kind", "cell") == "battery_set" and is_instance_valid(b.node):
+				if not b.node.accept_battery():
 					item.prev_pos = cur
 					item.progress = 1.0
 					blocked.append(item)
@@ -1119,7 +1178,7 @@ func _on_tick() -> void:
 			var next_pos: Vector2i = cur + offset
 
 			if _in_bounds(next_pos):
-				if next_pos == SINK_POS and not occupied.has(_key(next_pos)):
+				if buildings[next_pos.x][next_pos.y].type == Building.SINK and not occupied.has(_key(next_pos)):
 					occupied.erase(_key(cur))
 					occupied[_key(next_pos)] = true
 					item.prev_pos = cur
@@ -1157,8 +1216,8 @@ func _on_tick() -> void:
 		if _in_bounds(output) and buildings[output.x][output.y].type == Building.BELT and not _has_item_at(output) and not _has_box_at(output):
 			items.append({"kind": "battery_set", "pos": output, "prev_pos": machine_cell, "progress": 0.0})
 			machine.confirm_output()
-	if is_instance_valid(_packing_machine):
-		_packing_machine.try_pack(self)
+	for machine in get_packing_machines():
+		machine.try_pack(self)
 	_update_score_label()
 	# ItemLayer 需要拿到最新数组引用
 	_item_layer.items = items
@@ -1213,3 +1272,17 @@ func _key(pos: Vector2i) -> String:
 
 func _manhattan(a: Vector2i, b: Vector2i) -> int:
 	return abs(a.x - b.x) + abs(a.y - b.y)
+
+func get_source_machines() -> Array:
+	return _machines_of_type(Building.SOURCE)
+
+func get_packing_machines() -> Array:
+	return _machines_of_type(Building.SINK)
+
+func _machines_of_type(type: int) -> Array:
+	var result: Array = []
+	for column in buildings:
+		for entry in column:
+			if entry.type == type and is_instance_valid(entry.get("node")):
+				result.append(entry.node)
+	return result

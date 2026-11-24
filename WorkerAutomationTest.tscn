@@ -1,0 +1,386 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="PackedScene" path="res://Main.tscn" id="1_main"]
+[ext_resource type="Script" path="res://WorkerAutomationTest.gd" id="2_test"]
+[ext_resource type="Texture2D" uid="uid://cvqm53bongy65" path="res://assets/Boxes/BoxFront.png" id="17_box"]
+[ext_resource type="Script" uid="uid://blnuurmwjo0uv" path="res://PlacedBuilding.gd" id="18_placed"]
+[ext_resource type="Texture2D" uid="uid://btljp6wgv51tb" path="res://assets/Machines/StartMachine.png" id="19_start"]
+[ext_resource type="Texture2D" uid="uid://da30n0kwqflkj" path="res://assets/Machines/EndMachine.png" id="20_end"]
+[ext_resource type="Texture2D" uid="uid://baf065vb38uxs" path="res://assets/TransportBelt/Belt.png" id="21_belt"]
+[ext_resource type="Texture2D" uid="uid://d06718bcd6c37" path="res://assets/TransportBelt/TransportLeftEnd.png" id="22_left"]
+[ext_resource type="Texture2D" uid="uid://bukr8vaf3h5ia" path="res://assets/TransportBelt/TransportHorizontal.png" id="23_middle"]
+[ext_resource type="Texture2D" uid="uid://bfhsvx4kw12he" path="res://assets/TransportBelt/TransportRightEnd.png" id="24_right"]
+[ext_resource type="Script" uid="uid://dpqi6xpqn438d" path="res://SourceMachine.gd" id="25_source_logic"]
+[ext_resource type="PackedScene" path="res://WeldingMachine.tscn" id="26_welder"]
+[ext_resource type="Script" uid="uid://cjuqvx104qulc" path="res://PackingMachine.gd" id="packing_machine"]
+[ext_resource type="AudioStream" uid="uid://br471vysl7j42" path="res://assets/audio/sfx/box_insert.wav" id="sfx_insert"]
+
+[node name="WorkerAutomationTest" instance=ExtResource("1_main")]
+script = ExtResource("2_test")
+dialogue_test_enabled = false
+
+[node name="AutoWorker" parent="."]
+auto_feed_once = false
+
+[node name="UpperSourceMachine" type="Node2D" parent="BuildingLayer"]
+z_index = 14
+position = Vector2(128, 64)
+script = ExtResource("25_source_logic")
+building_type = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="BuildingLayer/UpperSourceMachine"]
+position = Vector2(32, 17)
+scale = Vector2(0.13928571, 0.13928571)
+texture = ExtResource("19_start")
+
+[node name="InsertSound" type="AudioStreamPlayer" parent="BuildingLayer/UpperSourceMachine"]
+stream = ExtResource("sfx_insert")
+volume_db = -6.0
+bus = &"SFX"
+
+[node name="InputBelt" type="Node2D" parent="BuildingLayer/UpperSourceMachine"]
+z_as_relative = false
+position = Vector2(-64, 0)
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/UpperSourceMachine/InputBelt"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/UpperSourceMachine/InputBelt"]
+position = Vector2(32, 32)
+scale = Vector2(0.14253898, 0.14253898)
+texture = ExtResource("22_left")
+
+[node name="InputBox" type="Sprite2D" parent="BuildingLayer/UpperSourceMachine"]
+visible = false
+z_index = -1
+position = Vector2(-32, 32)
+scale = Vector2(0.05222628, 0.05222628)
+texture = ExtResource("17_box")
+
+[node name="CapacityLabel" type="Label" parent="BuildingLayer/UpperSourceMachine"]
+offset_left = -8.0
+offset_top = -76.0
+offset_right = 72.0
+offset_bottom = -48.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 1
+
+[node name="UpperSinkMachine" type="Node2D" parent="BuildingLayer"]
+z_index = 14
+position = Vector2(576, 64)
+script = ExtResource("packing_machine")
+building_type = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="BuildingLayer/UpperSinkMachine"]
+position = Vector2(32, 17)
+scale = Vector2(0.13944134, 0.13944134)
+texture = ExtResource("20_end")
+
+[node name="PackingProgress" type="Label" parent="BuildingLayer/UpperSinkMachine"]
+offset_left = -8.0
+offset_top = -76.0
+offset_right = 72.0
+offset_bottom = -48.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+text = "0/5"
+horizontal_alignment = 1
+
+[node name="UpperBelt_3_4" type="Node2D" parent="BuildingLayer"]
+position = Vector2(192, 64)
+script = ExtResource("18_placed")
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/UpperBelt_3_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/UpperBelt_3_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14253898, 0.14253898)
+texture = ExtResource("22_left")
+
+[node name="UpperBelt_4_4" type="Node2D" parent="BuildingLayer"]
+position = Vector2(256, 64)
+script = ExtResource("18_placed")
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/UpperBelt_4_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/UpperBelt_4_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.15058823, 0.15058823)
+texture = ExtResource("23_middle")
+
+[node name="UpperBelt_5_4" type="Node2D" parent="BuildingLayer"]
+position = Vector2(320, 64)
+script = ExtResource("18_placed")
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/UpperBelt_5_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/UpperBelt_5_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.15058823, 0.15058823)
+texture = ExtResource("23_middle")
+
+[node name="UpperWeldingMachine" parent="BuildingLayer" instance=ExtResource("26_welder")]
+z_index = 14
+position = Vector2(384, 64)
+
+[node name="UpperBelt_7_4" type="Node2D" parent="BuildingLayer"]
+position = Vector2(448, 64)
+script = ExtResource("18_placed")
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/UpperBelt_7_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/UpperBelt_7_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.15058823, 0.15058823)
+texture = ExtResource("23_middle")
+
+[node name="UpperBelt_8_4" type="Node2D" parent="BuildingLayer"]
+position = Vector2(512, 64)
+script = ExtResource("18_placed")
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/UpperBelt_8_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/UpperBelt_8_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.15058823, 0.15058823)
+texture = ExtResource("23_middle")
+
+[node name="UpperBelt_10_4" type="Node2D" parent="BuildingLayer"]
+position = Vector2(640, 64)
+script = ExtResource("18_placed")
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/UpperBelt_10_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/UpperBelt_10_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14065935, 0.14065935)
+texture = ExtResource("24_right")
+
+
+
+
+[node name="LowerSourceMachine" type="Node2D" parent="BuildingLayer"]
+z_index = 38
+position = Vector2(128, 448)
+script = ExtResource("25_source_logic")
+building_type = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="BuildingLayer/LowerSourceMachine"]
+position = Vector2(32, 17)
+scale = Vector2(0.13928571, 0.13928571)
+texture = ExtResource("19_start")
+
+[node name="InsertSound" type="AudioStreamPlayer" parent="BuildingLayer/LowerSourceMachine"]
+stream = ExtResource("sfx_insert")
+volume_db = -6.0
+bus = &"SFX"
+
+[node name="InputBelt" type="Node2D" parent="BuildingLayer/LowerSourceMachine"]
+z_as_relative = false
+position = Vector2(-64, 0)
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/LowerSourceMachine/InputBelt"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/LowerSourceMachine/InputBelt"]
+position = Vector2(32, 32)
+scale = Vector2(0.14253898, 0.14253898)
+texture = ExtResource("22_left")
+
+[node name="InputBox" type="Sprite2D" parent="BuildingLayer/LowerSourceMachine"]
+visible = false
+z_index = -1
+position = Vector2(-32, 32)
+scale = Vector2(0.05222628, 0.05222628)
+texture = ExtResource("17_box")
+
+[node name="CapacityLabel" type="Label" parent="BuildingLayer/LowerSourceMachine"]
+offset_left = -8.0
+offset_top = -76.0
+offset_right = 72.0
+offset_bottom = -48.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 1
+
+[node name="LowerSinkMachine" type="Node2D" parent="BuildingLayer"]
+z_index = 38
+position = Vector2(576, 448)
+script = ExtResource("packing_machine")
+building_type = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="BuildingLayer/LowerSinkMachine"]
+position = Vector2(32, 17)
+scale = Vector2(0.13944134, 0.13944134)
+texture = ExtResource("20_end")
+
+[node name="PackingProgress" type="Label" parent="BuildingLayer/LowerSinkMachine"]
+offset_left = -8.0
+offset_top = -76.0
+offset_right = 72.0
+offset_bottom = -48.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+text = "0/5"
+horizontal_alignment = 1
+
+[node name="LowerBelt_3_4" type="Node2D" parent="BuildingLayer"]
+position = Vector2(192, 448)
+script = ExtResource("18_placed")
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/LowerBelt_3_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/LowerBelt_3_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14253898, 0.14253898)
+texture = ExtResource("22_left")
+
+[node name="LowerBelt_4_4" type="Node2D" parent="BuildingLayer"]
+position = Vector2(256, 448)
+script = ExtResource("18_placed")
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/LowerBelt_4_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/LowerBelt_4_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.15058823, 0.15058823)
+texture = ExtResource("23_middle")
+
+[node name="LowerBelt_5_4" type="Node2D" parent="BuildingLayer"]
+position = Vector2(320, 448)
+script = ExtResource("18_placed")
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/LowerBelt_5_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/LowerBelt_5_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.15058823, 0.15058823)
+texture = ExtResource("23_middle")
+
+[node name="LowerWeldingMachine" parent="BuildingLayer" instance=ExtResource("26_welder")]
+z_index = 38
+position = Vector2(384, 448)
+
+[node name="LowerBelt_7_4" type="Node2D" parent="BuildingLayer"]
+position = Vector2(448, 448)
+script = ExtResource("18_placed")
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/LowerBelt_7_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/LowerBelt_7_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.15058823, 0.15058823)
+texture = ExtResource("23_middle")
+
+[node name="LowerBelt_8_4" type="Node2D" parent="BuildingLayer"]
+position = Vector2(512, 448)
+script = ExtResource("18_placed")
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/LowerBelt_8_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/LowerBelt_8_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.15058823, 0.15058823)
+texture = ExtResource("23_middle")
+
+[node name="LowerBelt_10_4" type="Node2D" parent="BuildingLayer"]
+position = Vector2(640, 448)
+script = ExtResource("18_placed")
+
+[node name="Surface" type="Sprite2D" parent="BuildingLayer/LowerBelt_10_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14190687, 0.14190687)
+texture = ExtResource("21_belt")
+
+[node name="Frame" type="Sprite2D" parent="BuildingLayer/LowerBelt_10_4"]
+position = Vector2(32, 32)
+scale = Vector2(0.14065935, 0.14065935)
+texture = ExtResource("24_right")
+
+
+
+
+[node name="SourceMachine" parent="BuildingLayer"]
+position = Vector2(128, 256)
+z_index = 26
+
+[node name="SinkMachine" parent="BuildingLayer"]
+position = Vector2(576, 256)
+z_index = 26
+
+[node name="Belt_3_4" parent="BuildingLayer"]
+position = Vector2(192, 256)
+
+[node name="Belt_4_4" parent="BuildingLayer"]
+position = Vector2(256, 256)
+
+[node name="Belt_5_4" parent="BuildingLayer"]
+position = Vector2(320, 256)
+
+[node name="WeldingMachine" parent="BuildingLayer"]
+position = Vector2(384, 256)
+z_index = 26
+
+[node name="Belt_7_4" parent="BuildingLayer"]
+position = Vector2(448, 256)
+
+[node name="Belt_8_4" parent="BuildingLayer"]
+position = Vector2(512, 256)
+
+[node name="Belt_10_4" parent="BuildingLayer"]
+position = Vector2(640, 256)
+
+[node name="Box" parent="."]
+position = Vector2(-32, 288)
+port_cell = Vector2i(-1, 4)
+z_index = 27
+
+[node name="WorkshopWalls" parent="."]
+inlet_row = 4
+outlet_row = 4

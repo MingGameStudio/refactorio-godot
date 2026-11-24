@@ -135,6 +135,9 @@ script = ExtResource("3")
 position = Vector2(30, 27)
 z_index = 1
 
+[node name="InteractionPoint" type="Marker2D" parent="."]
+position = Vector2(32, -32)
+
 [node name="WeldingSparks" type="GPUParticles2D" parent="SparkOrigin"]
 texture_filter = 1
 emitting = false

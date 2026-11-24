@@ -1,3 +1,135 @@
+# AutoWorker 角色底座
+
+## 独立自动化观察场景
+
+打开项目根目录的 **WorkerAutomationTest.tscn，按 F6**。场景继承 Main.tscn，完整复用机器、传送带、原料箱、进出料口、碰撞、导航及唯一一个 AutoWorker。测试专用 WorkerAutomationTest.gd 先执行 Main 的初始化，再直接解锁并开启该工人的自动模式，不需要操作玩家或点击任何任务按钮。
+
+运行后三条产线共用进出料口；每次拿走入口原料箱都会生成独立的新箱，单个工人持续上料、点焊、装箱及发货。同优先级上料轮流选择机器。每箱原料仍含十电芯，每五个电池组成品装一箱。测试场景不触发首单对话，不写入全局剧情/解锁标记。正式 Main 保持单条产线、既有补给和剧情条件，默认启动场景仍为 Intro。
+
+    godot --headless --path . --script tests/test_worker_automation_scene.gd
+
+测试按正常生产时间等待三条线各自完成装箱及至少三次发货，并检查补箱后的物品归属、停止自动模式安全收尾、正式 Main 的剧情解锁条件。
+
+## 第五阶段：单工人自主工作
+
+`AutoWorkerScheduler.gd` 是独立观察组件，优先级集中在 PRIORITY：shipping > welding > loading；每 0.4 秒由 Timer 检查一次，不逐帧扫描。启用不会立即派发或修改库存。调度器只调用已有 start_*_task，所有物料、加工、装箱和订单变更仍在既有接口内执行。task_finished 只记录结果，下一次 Timer 才重新选择，不在信号里递归派发。
+
+```gdscript
+worker.enable_auto_work() # 返回 bool，未解锁时 false
+worker.disable_auto_work() # 不派新任务，允许正在执行的任务安全完成
+worker.disable_auto_work(true) # 明确要求立即取消；机器已接受的入料不能回滚
+worker.is_auto_work_enabled()
+```
+
+正常游戏在既有首单徐知夏对话 **结束后** 解锁并开启自动模式（不增加剧情文本/UI）。FIRST_ORDER_STORY_KEY 只表示剧情已开始，不等于已解锁；另以 AUTO_WORK_UNLOCKED_KEY 保存当前运行会话的解锁状态，车间重建后可恢复。此前进车间自动上料默认已关闭，避免第一单尚未完成就抢走玩家原料。`unlock_auto_work()` 供剧情或测试夹具设置资格，不自动生成原料或派发任务；独立 Debug 手动任务仍可使用，已有 auto_feed_once 显式兼容开关也受解锁门禁限制。
+
+任务不可抢占：运行任务期间不扫描派发；关闭自动模式保留携带物及任务，默认等它完成。手里已有箱子时只考虑这只箱子的上料/发货恢复，不会去点焊或捡另一箱。剧情对话激活期间不派新任务，场景暂停时 Timer 和任务都暂停。
+
+发货会先检查成品来源/数量、领取路线和出口路线；点焊检查既有 can_begin_operation 和交互点可达；上料检查真实原料箱、机器未在入料、接近点和送达路线。上料机现有规则没有库存上限，本阶段不改规则，而采用库存为零才补一箱的保守调度策略。机器满存量、缺料、忙碌、待输出、无箱或路线不可达时不启动失败任务；低频等待即可。调度器自身不复制或补给箱子。
+
+Main F6 的首单会耗尽场景唯一原料箱。为保证解锁后实际有工作可做，首单对话结束时由 Main 提供一次实物原料补给：用新 Box 替换已消耗且无人持有的隐藏 Box，放回原料入口，保持玩家与工人的节点路径不变。不会增加机器库存，也不会复制可见/持有中的箱子或覆盖尚在入料的物料。会话标记确保只补一次，工人完成下一批后无原料就停留 Idle。重新回调或后续普通对话不会再补箱。
+
+执行失败按任务+资源标识保存相关状态快照（物料归属/可见性/位置、机器离散状态、出口位置、占用格）。同一状态不会再次启动同一失败任务，开关自动模式也不清除记录；其他可执行任务仍可选择。相关状态/布局变化后允许重试。没有失败冷却到期就无限重试的逻辑。`Scheduler.last_wait_reason`、worker.last_task_reason 可诊断等待/失败；外部修复未登记进占用表的临时物理障碍后，可显式调用 `worker.get_node("Scheduler").clear_failures()` 允许重试。不会自动发现任意外部物理体的变化。
+
+    godot --headless --path . --script tests/test_auto_worker_scheduler.gd
+    godot --headless --path . --script tests/test_auto_worker_autonomous.gd
+
+scheduler 覆盖剧情门禁、P1/P2/P3、无资源/存量充足/待输出/不可达时不派任务、不抢占、关闭后安全完成、立即取消保留箱子、持箱阻塞等待、失败状态记忆及布局恢复、手动任务兼容、目标移除和玩家抢先取箱发货。autonomous 使用正常速度与真实生产计时，只启用模式，不逐次调用任务；用初始箱和首单对话结束后的实物补给验证两批共14个任务、两次发货及耗尽后 Idle。
+
+    godot --headless --path . --script tests/test_worker_unlock_supply.gd
+
+此回归直接加载 Main，玩家通过原有取箱/点焊/发货接口完成第一批（不加速机器），耗尽初始原料后结束既有对话，验证一次性新箱补给及工人自主完成下一批的7个任务；最终仍为 Idle，无重复补给或库存直接增加。
+
+## 第四阶段：点焊启动与成品发货
+
+三个公共入口统一返回是否接受任务，并通过 task_finished(task_type, success, reason) 报告结果：
+
+```gdscript
+var worker = $AutoWorker
+worker.task_finished.connect(func(kind, success, reason): print(kind, success, reason))
+worker.start_loading_task() # 默认 Box / SourceMachine，也可传入 box, source
+# 待上一个任务完成之后分别调用：
+worker.start_welding_task() # 默认第一台点焊机，也可传入 machine
+worker.start_shipping_task() # 默认已持有/可领取的成品箱，也可传入 box
+```
+
+调度器可直接使用这三个接口、is_busy()、current_task、cancel_task()、last_task_success/last_task_reason。任务类型为 loading/welding/shipping。忙时新请求返回 false，last_start_error="busy"，不改变当前任务、不冒充当前任务结束；其他不可执行请求产生一次失败结果并释放任务锁。原 start_feeding、is_feeding、cancel_feeding 和 feeding_completed/feeding_failed 仍兼容。任务接口本身只执行一次；第五阶段调度器是否继续派发由自动模式决定。
+
+AutoWorkerProduction.gd 只执行两个有限任务，不决定优先级。点焊机新增 InteractionPoint（机器上方空地，局部 32,-32）。工人检查材料/运行/待输出状态，寻路到该点，抵达后再次检查并调用 try_begin_operation；玩家 E 也调用此入口。它保留既有 68 像素交互距离和 begin_operation 配方。成功启动任务立即结束，工人可以离开，机器自行完成 3 秒加工、消耗 2 电芯、输出 1 电池组，音效/粒子不改。output_blocked 指既有 output_pending 未能排出；没有待输出成品时仍遵守原机器允许启动的规则，不额外改变下游拥塞策略。
+
+发货仅接受 Main.packed_boxes 注册、PackedBox 脚本且含 battery_count=5 的 battery_crate。沿用 PackedBox.pickup_approaches/can_pickup_from 邻格和遮挡检查、拾取音效及持箱动画。取箱时立即隐藏原箱以排除玩家重复领取。走到既有 WorkshopWalls/OutletApproach，朝右并短暂停顿后调用 Main.ship_carried_box(actor)。玩家的 _ship_carried_box() 仍是同一公共入口的包装；箱子注册撤销、携带清除、节点移除、score、ShipmentSound、HUD 和首单徐知夏剧情都在同一个成功提交中完成，没有工人专用计分或剧情。机器/出口不可达、失效、玩家抢先操作或搬运被取消时失败停止；已领取箱子的引用/归属和可视持箱状态保留，清除障碍后可再次 start_shipping_task() 恢复。
+
+**调试：打开 debug/AutoWorkerTasks.tscn，按 F6。** 顶部 A 自动上料、B 自动点焊、C 自动发货可分别提交任务。无材料/无成品会显示失败原因。独立测试场景关闭进场自动上料，不自动启动任何按钮。点击“完整流程（一次）”时，使用新开场景的一个原料箱：上料10电芯，等待真实生产线供料，执行5次点焊启动，等待5个电池组真实进入装箱台，领取并发货，最后停止。所有机器时间、Tick、配方和产量保持原值，既不直接生成成品也不手动推进机器。“取消当前任务”终止测试流程；若箱子已被机器接受则该次入料继续，不能回滚。需要再次完整演示时重新运行场景。
+
+    godot --headless --path . --script tests/test_auto_worker_tasks.gd
+    godot --headless --path . --script tests/test_auto_worker_pipeline.gd
+
+tasks 单元测试覆盖三任务互斥、缺料/运行中/待输出/交互格阻塞/节点移除/玩家先启动、四组不能装箱、玩家先取箱、持箱取消与恢复、出口不可达和提交前被占用、重复发货、HUD/音效/首单剧情。单元测试通过实际机器接口建立物料夹具；pipeline 测试不加速、不造料、不手动 Tick/advance_operation，检查真实五次3秒加工、十电芯消耗、一箱发货与原有剧情。玩家回归包含 test_machine_feeding、test_e_interaction、test_welding_automatic、test_shipping、test_first_order_dialogue、test_packing；玩家上料夹具明确关闭 Auto Feed Once，避免与默认自动取箱发生竞争。
+
+## 第三阶段：单次自动上料
+
+AutoWorkerFeeding.gd 是 AutoWorker/FeedingTask 子节点，只协调一次取箱、送到上料位、提交给机器、等待机器完成。不做任务选择，不补箱，不循环。AutoWorker 提供真实原料箱的 can_pickup/pickup_box/release_box 协议，沿用玩家的距离、遮挡与 InletBox.can_pickup_from 规则。取箱时立即隐藏原箱并记录 carried_box_node，玩家不能重复拾取。只接受 raw_material，成品箱不能上料。
+
+动作节奏：拿起箱子后保持原朝向和 Hold Idle 0.45 秒，再移动/转身；到上料位转向输入带后持箱停 0.35 秒，才交给机器。FeedingTask 的 pickup_pause_seconds、turn_pause_seconds 可在 Inspector 调整。暂停使用物理帧计时，随场景暂停一起停止；等待期间仍可取消任务，保留手中箱子，不提前增加库存。机器原有入料动画时长不变。
+
+```gdscript
+var worker = $AutoWorker
+worker.feeding_completed.connect(func(): print("本次上料完成"))
+worker.feeding_failed.connect(func(reason): print("上料失败：", reason))
+var accepted = worker.start_feeding($Box, $BuildingLayer/SourceMachine)
+# worker.is_feeding() 查询整个任务（包含等待机器入料）。
+# worker.cancel_feeding() 取消尚未提交给机器的任务。
+```
+
+调用一次后工人自行完成；重复调用返回 false，不覆盖执行中的任务。到位后自动转向 input_position，再调用现有 SourceMachine.accept_box，库存仍由机器在入料动画完成后增加 BOX_CAPACITY=10；不会绕过距离/朝向检查、不会提早或重复增加库存。正常生产可能随即消耗库存，因此运行中的容量不一定停在 10。原料口与上料站位在初始布局都是 (32,288)，正常流程取箱后原地转身即可。
+
+Auto Feed Once 是保留的兼容入口，当前默认关闭且必须已解锁才能执行；正常游戏改由第五阶段剧情解锁后的自动模式调度。Feed Box Path 和 Feed Source Path 默认指向当前原料箱和上料机。独立调试场景由各自调试脚本触发单次任务，避免重复提交或与巡行争抢控制。
+
+打开 **debug/AutoWorkerFeeding.tscn 按 F6**，自动完成一次上料，Output 显示 completed once。选择 FeedingDemo 节点勾选 Demonstrate Carry Walk，会仅在该调试场景把原箱移到 (544,352)，展示持箱绕过设备排返回上料机。正常 Main 不附加调试脚本，不移动原箱。既有点焊/生产仍保持原行为，没有新增自动点焊、发货或调度逻辑。
+
+失败可通过 feeding_failed 或 FeedingTask.last_error 查看：箱子已被玩家拿走、错误物料、机器忙、目标不可达、碰撞卡住、导航被外部命令中断、节点被移除都会停止任务。取箱前失败保留地面箱；取箱后失败/取消保留工人持箱及原节点引用，可再次 start_feeding 同一箱子恢复。交给机器后 cancel_feeding 返回 false，不能撤销机器已经接受的箱子；等待机器完成。移动阶段最多 30 秒，入料等待最多 FEED_SECONDS+2 秒，不无限等待。
+
+    godot --headless --path . --script tests/test_auto_worker_feeding.gd
+
+覆盖原料口完整流程、远处箱子的 hold_walk、一次库存结算、重复提交、玩家先取箱、取消/重试保管箱子、搬运途中上料格封堵及恢复、不可达原料口、忙机器、成品拒绝、可选进场自动执行。配合 test_auto_worker、test_auto_worker_navigation、test_machine_feeding、test_inlet_pickup、test_e_interaction、test_free_movement、test_shipping 回归验证。
+
+## 第二阶段：目标移动
+
+工人复用 Main._find_worker_path 和 AStarGrid2D。项目没有 NavigationRegion2D，新增 NavigationAgent2D 需要额外维护导航网格；当前直接共用 GridOccupancy / GridCollision，四邻接格心路线与机器、传送带、边界碰撞一致。实际移动仍为 CharacterBody2D.move_and_slide，默认速度 160，脚底半径 8×1.2=9.6。目标另做完整脚底形状碰撞检查，不接受过于贴近墙壁或机器边缘的位置。
+
+接口使用世界坐标：
+
+```gdscript
+var worker = $AutoWorker
+var source = $BuildingLayer/SourceMachine
+if not worker.move_to(source.delivery_position()):
+    print(worker.last_move_error)
+# 后续物理帧自动移动，不要每帧重复提交 move_to。
+if worker.has_reached_destination():
+    pass # 第三阶段在此验证朝向、箱子、距离，再执行上料。
+# worker.stop_moving() 清除目标；worker.is_moving() 查询是否有移动指令。
+```
+
+move_to 返回接受/拒绝，拒绝时停止旧路线；is_moving 接受路线后立即为 true。has_reached_destination 只表示成功到达，取消/失败都是 false。提供 destination_reached、movement_failed(reason) 信号和 last_move_error；错误为 navigation_unavailable、blocked_destination、unreachable_destination 或 stuck。近于 0.5 像素的有效目标直接完成，不闪现 Walk；路线行走中布局变化会重新寻路，0.8 秒没有朝下一路点取得进展则停止。动画只在状态改变或未播放时调用 play，支持 hold_idle/hold_walk。
+
+编辑器打开 **debug/AutoWorkerNavigation.tscn 按 F6**：工人依次到 A 原料口 (32,288)、B 点焊机下方 (416,352)、C 装箱台上方 (608,224)，每站停 0.75 秒，最后停止。目标来自现有 Box.pickup_approach、点焊机及装箱机节点，坐标不硬编码。B/C 路段绕过整排设备。场景有 A/B/C 标签，Output 记录到达或失败。可同时操作玩家 WASD/Shift/E/Q，并打开 Debug > Visible Collision Shapes。调试脚本 enabled 默认 false，仅此独立场景启用，非 debug 构建不运行；正常 Main/Game 不巡行。
+
+    godot --headless --path . --script tests/test_auto_worker_navigation.gd
+
+测试覆盖三点到达、每帧脚底不重叠设施/边界、速度上限、动画、到达无抖动、近目标、取消、零速度超时、动态障碍重规划、封闭目标、墙边目标、未登记障碍超时、失败后恢复和上料接近点。机器中心、墙外、被围空格不可达。未登记到占用表的临时物理障碍会阻挡并触发超时，不会自动绕行。调试所选相邻侧若被用户新建设施堵住会失败，不另选其他侧。保留第一阶段工人互不阻挡的设置，没有工人间避让。
+
+source.delivery_position() 提供上料站位（初始布局为 (32,288)）。移动接口本身不调用 accept_box，不操作实际箱子；第三阶段的 FeedingTask 在移动完成后负责验证并提交上料。动态创建的其他工人需同样注入 pathfinder = _find_worker_path，并在导航同步之后连接 occupancy.changed 到其 repath。
+
+## 第一阶段资源复用
+
+`AutoWorker.tscn` 继承玩家 `Worker.tscn` 的节点、SpriteFrames、贴图和脚底碰撞形状，根脚本替换为独立的 `AutoWorker.gd`，不运行玩家输入/交互代码。只读共享资源，不修改原动画或碰撞形状；使用实例独立的 ShaderMaterial 复用 `dash_start_ghost.gdshader` 实现黑白外观。玩家场景、脚本和机器逻辑均不改动。Main 中的实例位于 (480, 160)，默认静止。
+
+保留 `set_move_direction(Vector2)` 直接方向接口（会取消目标导航，长度限制为 1），`stop()` 是 stop_moving 的兼容别名；`move_speed` 为独立速度，`position/global_position` 为独立位置。`set_carrying_box(bool)` 只切换搬箱外观，不转移实际物品，真实取箱由 pickup_box 负责。根据实际位移自动选择 idle/walk/hold_idle/hold_walk，受阻时回到 Idle。碰撞 mask 为设施层 1，layer 为 0，不给玩家和现有生产查询增加障碍。
+
+    godot --headless --path . --script tests/test_auto_worker.gd
+
+覆盖资源复用与材质隔离、玩家按键仍有效、工人忽略按键、两个工人状态独立、四种动画切换、朝向和墙壁碰撞。Godot 中打开 Main.tscn 按 F6，确认黑白工人静止且玩家 WASD/Shift/E/Q 行为正常。可临时添加调用上述接口的控制脚本来验证 Walk 和搬箱外观；停止调用方向接口不会自动停止，需调用 stop()。
+
 # 生产订单 HUD
 
 UI/OrderHUD 是 CanvasLayer 下独立的 Control 场景，按 viewport 大小等比缩放，固定左上角。OrderHUD.tscn 的图标、箭头、文字和五个绿色填充块均为独立节点；所有 Control 都使用 MOUSE_FILTER_IGNORE。TextureRect 使用 LINEAR 过滤、KEEP_ASPECT_CENTERED，AtlasTexture 开启 filter_clip，避免采样相邻元素。旧 ScoreLabel 仅隐藏保留兼容查询；操作说明移到屏幕底部，交互提示放在订单面板下方。
@@ -272,3 +404,16 @@ Main/ShipmentSound（-10 dB）在 score 增加的结算分支播放，进入发�
     godot --headless --path . --script tests/test_shipping.gd
 
 检查电池组/电芯不计分、原料箱拒绝且不丢失、未注册同类型箱子拒绝、正确成品箱只加一分、同帧 UI 更新、节点移除和释放、重复/长按/对话/错误位置拒绝。加 -- --preview 可保存 tests/shipping-preview.png。
+## 三条产线的工人自动化测试
+
+在 Godot 中打开 `WorkerAutomationTest.tscn`，按 F6。上、中、下三条线分别位于第 1、4、7 行（从 0 开始），共用原有进料口和出货口。一个工人按发货、点焊、上料的优先级服务三条线。
+
+测试场景中，玩家或工人取走入口原料箱后会补充独立的新箱；已拾取的箱子仍归拾取者所有。正常 Main 不启用补给，也不增加产线。机器配方和生产时间保持原样。
+
+    godot --headless --path . --script tests/test_worker_automation_scene.gd
+
+测试按正常时间等待三条线各自产生成品箱并完成至少三次发货，随后关闭自动模式，检查当前任务安全完成及正式 Main 的剧情解锁条件。运行可能需要数分钟。
+
+    godot --headless --path . --script tests/test_three_line_interaction.gd
+
+另行验证玩家逐条投料、每次取箱后的补给、玩家与工人不能重复领取，以及已消耗箱子的清理。

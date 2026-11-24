@@ -1,0 +1,33 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://Worker.tscn" id="1_worker"]
+[ext_resource type="Script" path="res://AutoWorker.gd" id="2_auto"]
+[ext_resource type="Shader" path="res://dash_start_ghost.gdshader" id="3_grayscale"]
+[ext_resource type="Script" path="res://AutoWorkerFeeding.gd" id="4_feeding"]
+[ext_resource type="Script" path="res://AutoWorkerProduction.gd" id="5_production"]
+[ext_resource type="Script" path="res://AutoWorkerScheduler.gd" id="6_scheduler"]
+
+[sub_resource type="ShaderMaterial" id="Grayscale"]
+resource_local_to_scene = true
+shader = ExtResource("3_grayscale")
+
+[node name="AutoWorker" instance=ExtResource("1_worker")]
+collision_layer = 0
+collision_mask = 1
+input_pickable = false
+script = ExtResource("2_auto")
+
+[node name="AnimatedSprite2D" parent="." index="1"]
+material = SubResource("Grayscale")
+
+[node name="CarriedBox" parent="." index="2"]
+material = SubResource("Grayscale")
+
+[node name="FeedingTask" type="Node" parent="." index="4"]
+script = ExtResource("4_feeding")
+
+[node name="ProductionTask" type="Node" parent="." index="5"]
+script = ExtResource("5_production")
+
+[node name="Scheduler" type="Node" parent="." index="6"]
+script = ExtResource("6_scheduler")

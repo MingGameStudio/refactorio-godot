@@ -1,0 +1,74 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scenes/tests/HD2DVisualTest.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/apartment_shell.glb" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/tests/Player3DTest.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/tests/SpotWelder3DTest.tscn" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+resource_name = "Test_MutedBlueGreyFloor"
+albedo_color = Color(0.43, 0.49, 0.55, 1)
+roughness = 0.9
+metallic_specular = 0.15
+
+[sub_resource type="StandardMaterial3D" id="WallMaterial"]
+resource_name = "Test_LightGreyWalls"
+albedo_color = Color(0.75, 0.76, 0.77, 1)
+roughness = 0.9
+metallic_specular = 0.15
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.12, 0.15, 0.19, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.88, 0.93, 1, 1)
+ambient_light_energy = 0.7
+reflected_light_source = 2
+tonemap_mode = 0
+
+[node name="HD2DVisualTest" type="Node3D"]
+script = ExtResource("1")
+floor_material = SubResource("FloorMaterial")
+wall_material = SubResource("WallMaterial")
+
+[node name="Apartment" parent="." instance=ExtResource("2")]
+
+[node name="SpotWelder3DTest" parent="." instance=ExtResource("4")]
+position = Vector3(4.5, 0, -4.8)
+
+[node name="Player3DTest" parent="." instance=ExtResource("3")]
+position = Vector3(5.6, 0.05, -3.5)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(7.6, 18, 17)
+projection = 1
+current = true
+size = 16.0
+near = 0.1
+far = 100.0
+
+[node name="WarmWorkshopLight" type="OmniLight3D" parent="."]
+position = Vector3(4.5, 4.5, -2.0)
+light_color = Color(1, 0.79, 0.58, 1)
+light_energy = 1.5
+light_size = 0.8
+omni_range = 12.0
+omni_attenuation = 1.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_blur = 3.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Instructions" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="Instructions"]
+offset_left = 16.0
+offset_top = 12.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+text = "HD-2D Visual Test | WASD: move | 1.9 m character | Y-Billboard"
+mouse_filter = 2

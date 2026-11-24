@@ -15,6 +15,8 @@ func _run() -> void:
 	Engine.physics_ticks_per_second = 120
 	Engine.time_scale = 4.0
 	var game = load("res://Main.tscn").instantiate()
+	# 单独验证玩家上料，避免默认进场工人先取走测试箱子。
+	game.get_node("AutoWorker").auto_feed_once = false
 	root.add_child(game)
 	game.get_node("TickTimer").stop()
 	game.set_process(false)

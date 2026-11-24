@@ -21,6 +21,15 @@ func accept_cell() -> bool:
 func can_begin_operation(operator: Object) -> bool:
 	return is_instance_valid(operator) and not processing and not output_pending and cells == 2
 
+func interaction_position() -> Vector2:
+	return $InteractionPoint.global_position
+
+## 输入适配层和自动工人共用距离检查，实际加工仍完全由 begin_operation 驱动。
+func try_begin_operation(operator: Node2D) -> bool:
+	if not is_instance_valid(operator) or operator.global_position.distance_to(to_global(Vector2(32, 32))) > 68.0:
+		return false
+	return begin_operation(operator)
+
 func begin_operation(operator: Object) -> bool:
 	if not can_begin_operation(operator):
 		return false

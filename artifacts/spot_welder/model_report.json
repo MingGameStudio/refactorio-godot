@@ -1,0 +1,37 @@
+{
+  "mesh_count": 102,
+  "dimensions_m": [
+    2.8,
+    1.5916,
+    1.4
+  ],
+  "bounds": [
+    [
+      -1.399999976158142,
+      -0.7957864999771118,
+      0.0
+    ],
+    [
+      1.399999976158142,
+      0.7957864999771118,
+      1.399999976158142
+    ]
+  ],
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "collections": {
+    "Housing": 13,
+    "WeldingChamber": 10,
+    "ConveyorInterfaces": 32,
+    "ControlPanel": 16,
+    "Pipes": 11,
+    "SafetyDetails": 20
+  },
+  "glb": "C:\\Personals\\CodeBuddyProjects\\Refactorio\\refactorio-godot\\assets\\models\\spot_welder.glb",
+  "blend": "C:\\Personals\\CodeBuddyProjects\\Refactorio\\refactorio-godot\\artifacts\\spot_welder\\spot_welder_v03.blend",
+  "preview": "C:\\Personals\\CodeBuddyProjects\\Refactorio\\refactorio-godot\\artifacts\\spot_welder\\spot_welder_preview.png",
+  "note": "Static asset; emission materials included, studio lights excluded. Front is Blender -Y / glTF +Z."
+}

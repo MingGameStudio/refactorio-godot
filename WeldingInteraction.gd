@@ -3,6 +3,7 @@ extends Node
 var game: Node2D
 var worker: Node2D
 var focused: Node2D
+var _delivery_source: Node2D
 var _hint: Label
 const INTERACTION_FRAME = preload("res://assets/UI/InteractionFrame.png")
 var _frame: Sprite2D
@@ -46,7 +47,12 @@ func _show_frame(target: Node2D, bounds: Rect2) -> void:
 	_frame.show()
 
 func _can_deliver() -> bool:
-	return is_instance_valid(game._source_machine) and game._source_machine.can_accept_box(worker, false)
+	_delivery_source = null
+	for source in game.get_source_machines():
+		if source.can_accept_box(worker, false):
+			_delivery_source = source
+			return true
+	return false
 
 func is_near(machine: Node2D) -> bool:
 	return worker.global_position.distance_to(machine.to_global(Vector2(32, 32))) <= 68.0
@@ -79,7 +85,7 @@ func _physics_process(_delta: float) -> void:
 		var approach: Node2D = game.get_node("WorkshopWalls/OutletApproach")
 		_show_frame(approach, Rect2(Vector2(game.CELL * 0.5, -game.CELL * 0.5), Vector2.ONE * game.CELL))
 	elif delivery_ready:
-		_show_frame(game._source_machine.get_node("InputBelt"), Rect2(0, 0, 64, 64))
+		_show_frame(_delivery_source.get_node("InputBelt"), Rect2(0, 0, 64, 64))
 	elif box_ready:
 		_show_frame(pickup_box, pickup_box.get_rect())
 	elif is_instance_valid(focused) and not worker.carrying_box and focused.can_begin_operation(worker):
@@ -99,8 +105,8 @@ func operate() -> bool:
 				return true
 		if not _can_deliver():
 			return false
-		worker._face_toward(game._source_machine.input_position())
-		if game._source_machine.accept_box(worker):
+		worker._face_toward(_delivery_source.input_position())
+		if _delivery_source.accept_box(worker):
 			worker.cancel_navigation()
 			worker.set_operating(false)
 			_physics_process(0.0)
@@ -116,7 +122,7 @@ func operate() -> bool:
 	return false
 
 func _begin_welding(machine: Node2D) -> bool:
-	if machine.begin_operation(worker):
+	if machine.try_begin_operation(worker):
 		worker._face_toward(machine.to_global(Vector2(32, 32)))
 		machine.get_node("Prompt").hide()
 		_frame.hide()
