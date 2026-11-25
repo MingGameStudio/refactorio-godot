@@ -1,0 +1,41 @@
+{
+  "collection": "Apartment_ExteriorFacade",
+  "mesh_count": 205,
+  "dimensions_blender_m": [
+    21.925,
+    7.9354,
+    3.1
+  ],
+  "bounds_blender": [
+    [
+      -5.3,
+      -0.7354,
+      -3.3
+    ],
+    [
+      16.625,
+      7.2,
+      -0.2
+    ]
+  ],
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "materials": [
+    "Facade_ACMetal",
+    "Facade_ConcreteTrim",
+    "Facade_MainConcrete",
+    "Facade_OldTile",
+    "Facade_OldTileDark",
+    "Facade_Pipes",
+    "Facade_WarmWindow",
+    "Facade_WindowFrame",
+    "Facade_WindowGlass"
+  ],
+  "glb": "C:\\Personals\\CodeBuddyProjects\\Refactorio\\refactorio-godot\\assets\\models\\buildings\\apartment_facade.glb",
+  "glb_size_bytes": 310216,
+  "blend": "C:\\Personals\\CodeBuddyProjects\\Refactorio\\refactorio-godot\\assets\\models\\buildings\\apartment_facade.blend",
+  "preview": "C:\\Personals\\CodeBuddyProjects\\Refactorio\\refactorio-godot\\artifacts\\apartment_facade\\apartment_facade_preview.png"
+}

@@ -1,0 +1,60 @@
+{
+  "collection": "NeonSign_KowloonBuilding",
+  "object_count": 16,
+  "mesh_object_count_in_glb": 15,
+  "total_triangles_in_glb": 7756,
+  "object_names": [
+    "NeonSign_KowloonBuilding_Root",
+    "NeonSign_Body",
+    "NeonSign_OuterFrame",
+    "NeonSign_SideVents",
+    "NeonSign_Bolts",
+    "NeonSign_PinkBorder",
+    "NeonSign_PinkDivider",
+    "NeonSign_NeonStandoffs",
+    "NeonSign_Mount_Top",
+    "NeonSign_Mount_Bottom",
+    "NeonSign_PowerCable",
+    "NeonSign_Text_Jiu",
+    "NeonSign_Text_Long",
+    "NeonSign_Text_Da",
+    "NeonSign_Text_Sha",
+    "NeonSign_Text_BlockA"
+  ],
+  "dimensions_blender_m": [
+    0.924,
+    0.5876,
+    3.1
+  ],
+  "bounds_blender": [
+    [
+      -0.462,
+      -0.221,
+      -1.55
+    ],
+    [
+      0.462,
+      0.3666,
+      1.55
+    ]
+  ],
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "front_axis_blender": "-Y (glTF +Z)",
+  "font_used": "C:\\Windows\\Fonts\\HarmonyOS_Sans_SC_Bold.ttf",
+  "materials": [
+    "M_Sign_DarkMetal",
+    "M_Sign_Frame",
+    "M_Neon_HotPink",
+    "M_Neon_Text",
+    "M_Neon_Text_Sub"
+  ],
+  "blend_path": "C:\\Personals\\CodeBuddyProjects\\Refactorio\\refactorio-godot\\assets\\models\\buildings\\KowloonNeonSign.blend",
+  "glb_path": "C:\\Personals\\CodeBuddyProjects\\Refactorio\\refactorio-godot\\assets\\models\\buildings\\KowloonNeonSign.glb",
+  "glb_size_bytes": 302980,
+  "front_preview": "C:\\Personals\\CodeBuddyProjects\\Refactorio\\refactorio-godot\\artifacts\\kowloon_neon_sign\\kowloon_neon_sign_front.png",
+  "three_quarter_preview": "C:\\Personals\\CodeBuddyProjects\\Refactorio\\refactorio-godot\\artifacts\\kowloon_neon_sign\\kowloon_neon_sign_3q.png"
+}

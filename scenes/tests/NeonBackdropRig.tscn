@@ -1,0 +1,245 @@
+[gd_scene load_steps=26 format=3]
+
+[sub_resource type="StandardMaterial3D" id="DarkBuildingMat"]
+resource_name = "NeonBg_DarkBuilding"
+albedo_color = Color(0.2, 0.24, 0.32, 1)
+roughness = 0.92
+metallic_specular = 0.12
+
+[sub_resource type="StandardMaterial3D" id="SignFrameMat"]
+resource_name = "NeonBg_SignFrame"
+albedo_color = Color(0.11, 0.13, 0.18, 1)
+roughness = 0.85
+metallic = 0.35
+
+[sub_resource type="StandardMaterial3D" id="NeonPinkMat"]
+resource_name = "NeonBg_PinkSign"
+albedo_color = Color(0.95, 0.25, 0.62, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.96, 0.22, 0.62, 1)
+emission_energy_multiplier = 1.15
+
+[sub_resource type="StandardMaterial3D" id="NeonPurpleMat"]
+resource_name = "NeonBg_PurpleSign"
+albedo_color = Color(0.68, 0.28, 0.96, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.65, 0.24, 0.96, 1)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="StandardMaterial3D" id="NeonCyanMat"]
+resource_name = "NeonBg_CyanSign"
+albedo_color = Color(0.16, 0.82, 0.95, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.12, 0.82, 0.98, 1)
+emission_energy_multiplier = 1.15
+
+[sub_resource type="StandardMaterial3D" id="NeonBlueMat"]
+resource_name = "NeonBg_BlueSign"
+albedo_color = Color(0.22, 0.54, 0.96, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.18, 0.52, 0.98, 1)
+emission_energy_multiplier = 1.05
+
+[sub_resource type="StandardMaterial3D" id="DistantWarmWindowMat"]
+resource_name = "NeonBg_DistantWarmWindow"
+albedo_color = Color(0.85, 0.62, 0.34, 1)
+emission_enabled = true
+emission = Color(0.88, 0.58, 0.26, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="StandardMaterial3D" id="DistantCyanWindowMat"]
+resource_name = "NeonBg_DistantCyanWindow"
+albedo_color = Color(0.22, 0.68, 0.82, 1)
+emission_enabled = true
+emission = Color(0.18, 0.66, 0.84, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="StandardMaterial3D" id="DistantPinkWindowMat"]
+resource_name = "NeonBg_DistantPinkWindow"
+albedo_color = Color(0.78, 0.28, 0.58, 1)
+emission_enabled = true
+emission = Color(0.78, 0.24, 0.56, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="BoxMesh" id="LeftTowerMesh"]
+material = SubResource("DarkBuildingMat")
+size = Vector3(3.4, 7.6, 5.6)
+
+[sub_resource type="BoxMesh" id="RightTowerMesh"]
+material = SubResource("DarkBuildingMat")
+size = Vector3(3.2, 8.0, 7.0)
+
+[sub_resource type="BoxMesh" id="RearTowerLeftMesh"]
+material = SubResource("DarkBuildingMat")
+size = Vector3(5.2, 6.2, 2.4)
+
+[sub_resource type="BoxMesh" id="RearTowerRightMesh"]
+material = SubResource("DarkBuildingMat")
+size = Vector3(8.5, 6.4, 2.4)
+
+[sub_resource type="BoxMesh" id="LowerFacadeMesh"]
+material = SubResource("DarkBuildingMat")
+size = Vector3(21.4, 3.4, 1.6)
+
+[sub_resource type="BoxMesh" id="LeftSignFrameMesh"]
+material = SubResource("SignFrameMat")
+size = Vector3(0.95, 2.85, 0.16)
+
+[sub_resource type="BoxMesh" id="LeftPinkSignMesh"]
+material = SubResource("NeonPinkMat")
+size = Vector3(0.72, 2.55, 0.08)
+
+[sub_resource type="BoxMesh" id="LeftPurpleBarMesh"]
+material = SubResource("NeonPurpleMat")
+size = Vector3(0.16, 1.9, 0.55)
+
+[sub_resource type="BoxMesh" id="RightSignFrameMesh"]
+material = SubResource("SignFrameMat")
+size = Vector3(1.05, 3.3, 0.16)
+
+[sub_resource type="BoxMesh" id="RightCyanSignMesh"]
+material = SubResource("NeonCyanMat")
+size = Vector3(0.8, 2.95, 0.08)
+
+[sub_resource type="BoxMesh" id="RightBlueBarMesh"]
+material = SubResource("NeonBlueMat")
+size = Vector3(0.16, 2.1, 0.52)
+
+[sub_resource type="BoxMesh" id="RearCyanStripMesh"]
+material = SubResource("NeonCyanMat")
+size = Vector3(2.8, 0.34, 0.12)
+
+[sub_resource type="BoxMesh" id="RearPurpleStripMesh"]
+material = SubResource("NeonPurpleMat")
+size = Vector3(2.2, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="WindowRectWarm"]
+material = SubResource("DistantWarmWindowMat")
+size = Vector3(0.85, 0.52, 0.08)
+
+[sub_resource type="BoxMesh" id="WindowRectCyan"]
+material = SubResource("DistantCyanWindowMat")
+size = Vector3(0.75, 0.48, 0.08)
+
+[sub_resource type="BoxMesh" id="WindowRectPink"]
+material = SubResource("DistantPinkWindowMat")
+size = Vector3(0.75, 0.48, 0.08)
+
+[node name="NeonBackdropRig" type="Node3D"]
+
+[node name="LeftNeonFillLight" type="OmniLight3D" parent="."]
+position = Vector3(-6.3, 2.2, -4.6)
+light_color = Color(0.84, 0.28, 0.96, 1)
+light_energy = 0.85
+omni_range = 5.9
+omni_attenuation = 1.75
+
+[node name="TopLeftNeonFillLight" type="OmniLight3D" parent="."]
+position = Vector3(-3.3, 2.2, -9.2)
+light_color = Color(0.98, 0.26, 0.66, 1)
+light_energy = 0.72
+omni_range = 5.4
+omni_attenuation = 1.8
+
+[node name="RightNeonFillLight" type="OmniLight3D" parent="."]
+position = Vector3(17.6, 2.2, -5.0)
+light_color = Color(0.14, 0.84, 1, 1)
+light_energy = 0.55
+omni_range = 6.1
+omni_attenuation = 1.75
+
+[node name="BackRightNeonFillLight" type="OmniLight3D" parent="."]
+position = Vector3(14.6, 2.3, -14.4)
+light_color = Color(0.22, 0.58, 1, 1)
+light_energy = 0.68
+omni_range = 5.6
+omni_attenuation = 1.8
+
+[node name="LeftTowerBlock" type="MeshInstance3D" parent="."]
+position = Vector3(-8.4, -1.6, -5.2)
+mesh = SubResource("LeftTowerMesh")
+cast_shadow = 0
+
+[node name="LeftPurpleBar" type="MeshInstance3D" parent="."]
+position = Vector3(-6.65, 0.75, -4.4)
+mesh = SubResource("LeftPurpleBarMesh")
+cast_shadow = 0
+
+[node name="RearTowerLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-4.2, -1.7, -11.6)
+mesh = SubResource("RearTowerLeftMesh")
+cast_shadow = 0
+
+[node name="LeftSignFrame" type="MeshInstance3D" parent="."]
+position = Vector3(-3.3, 0.55, -10.32)
+mesh = SubResource("LeftSignFrameMesh")
+cast_shadow = 0
+
+[node name="LeftNeonSignPink" type="MeshInstance3D" parent="."]
+position = Vector3(-3.3, 0.55, -10.22)
+mesh = SubResource("LeftPinkSignMesh")
+cast_shadow = 0
+
+[node name="RearPurpleStrip" type="MeshInstance3D" parent="."]
+position = Vector3(-5.1, 1.15, -10.34)
+mesh = SubResource("RearPurpleStripMesh")
+cast_shadow = 0
+
+[node name="RightTowerBlock" type="MeshInstance3D" parent="."]
+position = Vector3(19.3, -1.6, -5.4)
+mesh = SubResource("RightTowerMesh")
+cast_shadow = 0
+
+[node name="RightSignFrame" type="MeshInstance3D" parent="."]
+position = Vector3(18.0, 0.65, -1.82)
+mesh = SubResource("RightSignFrameMesh")
+cast_shadow = 0
+
+[node name="RightNeonSignCyan" type="MeshInstance3D" parent="."]
+position = Vector3(18.0, 0.65, -1.72)
+mesh = SubResource("RightCyanSignMesh")
+cast_shadow = 0
+
+[node name="RightBlueBar" type="MeshInstance3D" parent="."]
+position = Vector3(17.65, 0.85, -7.8)
+mesh = SubResource("RightBlueBarMesh")
+cast_shadow = 0
+
+[node name="RearTowerRight" type="MeshInstance3D" parent="."]
+position = Vector3(12.2, -1.9, -15.9)
+mesh = SubResource("RearTowerRightMesh")
+cast_shadow = 0
+
+[node name="RearCyanStrip" type="MeshInstance3D" parent="."]
+position = Vector3(13.8, 0.9, -14.64)
+mesh = SubResource("RearCyanStripMesh")
+cast_shadow = 0
+
+[node name="LowerFacadeBlock" type="MeshInstance3D" parent="."]
+position = Vector3(5.6, -2.5, 1.9)
+mesh = SubResource("LowerFacadeMesh")
+cast_shadow = 0
+
+[node name="DistantWindowPink1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.8, -1.75, 2.74)
+mesh = SubResource("WindowRectPink")
+cast_shadow = 0
+
+[node name="DistantWindowWarm1" type="MeshInstance3D" parent="."]
+position = Vector3(6.4, -1.75, 2.74)
+mesh = SubResource("WindowRectWarm")
+cast_shadow = 0
+
+[node name="DistantWindowWarm2" type="MeshInstance3D" parent="."]
+position = Vector3(7.6, -1.75, 2.74)
+mesh = SubResource("WindowRectWarm")
+cast_shadow = 0
+
+[node name="DistantWindowCyan1" type="MeshInstance3D" parent="."]
+position = Vector3(13.0, -1.8, 2.74)
+mesh = SubResource("WindowRectCyan")
+cast_shadow = 0

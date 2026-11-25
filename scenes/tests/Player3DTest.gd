@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## Isolated HD-2D experiment. The production Worker controller is never instantiated.
 
 @export var move_speed: float = 3.0
-const CHARACTER_HEIGHT: float = 1.9
+const CHARACTER_HEIGHT: float = 1.6
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 @onready var contact_shadow: MeshInstance3D = $ContactShadow
 
@@ -58,4 +58,3 @@ func _physics_process(delta: float) -> void:
 		sprite.flip_h = input.x < 0.0
 	var horizontal_speed := Vector2(get_real_velocity().x, get_real_velocity().z).length()
 	sprite.play(&"walk" if horizontal_speed > 0.05 else &"idle")
-

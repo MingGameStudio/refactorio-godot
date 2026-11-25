@@ -1,0 +1,170 @@
+[gd_scene load_steps=16 format=3]
+
+[sub_resource type="StandardMaterial3D" id="BaseboardMat"]
+resource_name = "Workshop_BaseboardTrim"
+albedo_color = Color(0.18, 0.21, 0.25, 1)
+metallic = 0.15
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="B_1702_Back1"]
+material = SubResource("BaseboardMat")
+size = Vector3(1.9, 0.14, 0.04)
+
+[sub_resource type="BoxMesh" id="B_1702_Back2"]
+material = SubResource("BaseboardMat")
+size = Vector3(2.32, 0.14, 0.04)
+
+[sub_resource type="BoxMesh" id="B_1702_ColWrap"]
+material = SubResource("BaseboardMat")
+size = Vector3(0.41, 0.14, 0.11)
+
+[sub_resource type="BoxMesh" id="B_1702_Back3"]
+material = SubResource("BaseboardMat")
+size = Vector3(2.22, 0.14, 0.04)
+
+[sub_resource type="BoxMesh" id="B_1702_Back4"]
+material = SubResource("BaseboardMat")
+size = Vector3(2.2, 0.14, 0.04)
+
+[sub_resource type="BoxMesh" id="B_1702_SideFront"]
+material = SubResource("BaseboardMat")
+size = Vector3(0.04, 0.14, 2.5)
+
+[sub_resource type="BoxMesh" id="B_1702_SideBack"]
+material = SubResource("BaseboardMat")
+size = Vector3(0.04, 0.14, 3.5)
+
+[sub_resource type="BoxMesh" id="B_1702_Front"]
+material = SubResource("BaseboardMat")
+size = Vector3(11.0, 0.14, 0.04)
+
+[sub_resource type="BoxMesh" id="B_1701_Back"]
+material = SubResource("BaseboardMat")
+size = Vector3(5.0, 0.14, 0.04)
+
+[sub_resource type="BoxMesh" id="B_1701_Left"]
+material = SubResource("BaseboardMat")
+size = Vector3(0.04, 0.14, 7.0)
+
+[sub_resource type="BoxMesh" id="B_1703_Back1"]
+material = SubResource("BaseboardMat")
+size = Vector3(2.0, 0.14, 0.04)
+
+[sub_resource type="BoxMesh" id="B_1703_Back2"]
+material = SubResource("BaseboardMat")
+size = Vector3(2.0, 0.14, 0.04)
+
+[sub_resource type="BoxMesh" id="B_1703_Right"]
+material = SubResource("BaseboardMat")
+size = Vector3(0.04, 0.14, 7.0)
+
+[sub_resource type="BoxMesh" id="B_SideFront5"]
+material = SubResource("BaseboardMat")
+size = Vector3(5.0, 0.14, 0.04)
+
+[node name="WorkshopBaseboards" type="Node3D"]
+
+[node name="B_1702_BackLeft" type="MeshInstance3D" parent="."]
+position = Vector3(1.05, 0.07, -7.08)
+mesh = SubResource("B_1702_Back1")
+cast_shadow = 0
+
+[node name="B_1702_BackMidLeft" type="MeshInstance3D" parent="."]
+position = Vector3(4.16, 0.07, -7.08)
+mesh = SubResource("B_1702_Back2")
+cast_shadow = 0
+
+[node name="B_1702_BackCol" type="MeshInstance3D" parent="."]
+position = Vector3(5.5, 0.07, -7.05)
+mesh = SubResource("B_1702_ColWrap")
+cast_shadow = 0
+
+[node name="B_1702_BackMidRight" type="MeshInstance3D" parent="."]
+position = Vector3(6.79, 0.07, -7.08)
+mesh = SubResource("B_1702_Back3")
+cast_shadow = 0
+
+[node name="B_1702_BackRight" type="MeshInstance3D" parent="."]
+position = Vector3(10.0, 0.07, -7.08)
+mesh = SubResource("B_1702_Back4")
+cast_shadow = 0
+
+[node name="B_1702_LeftFront" type="MeshInstance3D" parent="."]
+position = Vector3(0.12, 0.07, -1.35)
+mesh = SubResource("B_1702_SideFront")
+cast_shadow = 0
+
+[node name="B_1702_LeftBack" type="MeshInstance3D" parent="."]
+position = Vector3(0.12, 0.07, -5.35)
+mesh = SubResource("B_1702_SideBack")
+cast_shadow = 0
+
+[node name="B_1702_RightFront" type="MeshInstance3D" parent="."]
+position = Vector3(11.08, 0.07, -1.35)
+mesh = SubResource("B_1702_SideFront")
+cast_shadow = 0
+
+[node name="B_1702_RightBack" type="MeshInstance3D" parent="."]
+position = Vector3(11.08, 0.07, -5.35)
+mesh = SubResource("B_1702_SideBack")
+cast_shadow = 0
+
+[node name="B_1702_FrontInner" type="MeshInstance3D" parent="."]
+position = Vector3(5.6, 0.07, -0.12)
+mesh = SubResource("B_1702_Front")
+cast_shadow = 0
+
+[node name="B_1701_Back" type="MeshInstance3D" parent="."]
+position = Vector3(-2.6, 0.07, -7.08)
+mesh = SubResource("B_1701_Back")
+cast_shadow = 0
+
+[node name="B_1701_Left" type="MeshInstance3D" parent="."]
+position = Vector3(-5.08, 0.07, -3.6)
+mesh = SubResource("B_1701_Left")
+cast_shadow = 0
+
+[node name="B_1701_RightFront" type="MeshInstance3D" parent="."]
+position = Vector3(-0.12, 0.07, -1.35)
+mesh = SubResource("B_1702_SideFront")
+cast_shadow = 0
+
+[node name="B_1701_RightBack" type="MeshInstance3D" parent="."]
+position = Vector3(-0.12, 0.07, -5.35)
+mesh = SubResource("B_1702_SideBack")
+cast_shadow = 0
+
+[node name="B_1701_FrontInner" type="MeshInstance3D" parent="."]
+position = Vector3(-2.6, 0.07, -0.12)
+mesh = SubResource("B_SideFront5")
+cast_shadow = 0
+
+[node name="B_1703_BackLeft" type="MeshInstance3D" parent="."]
+position = Vector3(12.3, 0.07, -7.08)
+mesh = SubResource("B_1703_Back1")
+cast_shadow = 0
+
+[node name="B_1703_BackRight" type="MeshInstance3D" parent="."]
+position = Vector3(15.3, 0.07, -7.08)
+mesh = SubResource("B_1703_Back2")
+cast_shadow = 0
+
+[node name="B_1703_LeftFront" type="MeshInstance3D" parent="."]
+position = Vector3(11.32, 0.07, -1.35)
+mesh = SubResource("B_1702_SideFront")
+cast_shadow = 0
+
+[node name="B_1703_LeftBack" type="MeshInstance3D" parent="."]
+position = Vector3(11.32, 0.07, -5.35)
+mesh = SubResource("B_1702_SideBack")
+cast_shadow = 0
+
+[node name="B_1703_Right" type="MeshInstance3D" parent="."]
+position = Vector3(16.28, 0.07, -3.6)
+mesh = SubResource("B_1703_Right")
+cast_shadow = 0
+
+[node name="B_1703_FrontInner" type="MeshInstance3D" parent="."]
+position = Vector3(13.8, 0.07, -0.12)
+mesh = SubResource("B_SideFront5")
+cast_shadow = 0

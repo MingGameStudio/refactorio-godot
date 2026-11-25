@@ -180,8 +180,10 @@ for side,sign in [("Left",-1),("Right",1)]:
         x=sign*1.015+(k-.5)*.14
         polygon(f"Belt_{side}_FlowArrow_{k}",[(x-.035,.45),(x,.485),(x-.035,.52),(x-.012,.52),(x+.025,.485),(x-.012,.45)],-.465,.008,cyan,"ConveyorInterfaces")
 
-# Right-hand console, readable at gameplay scale.
-box("Console_Cabinet",(.80,-.18,.76),(.32,.90,.92),dark,"ControlPanel",.04)
+# Right-hand console + semi-open output frame for clear conveyor visibility.
+box("Console_Cabinet",(.80,-.5503,.69),(.32,.1593,.78),dark,"ControlPanel",.025)
+box("Console_TopBeam",(.80,-.1203,1.14),(.32,1.0193,.16),dark,"ControlPanel",.028)
+box("Console_RearPost",(.905,.3443,.76),(.11,.09,.64),dark,"ControlPanel",.014)
 box("Console_FrontPanel",(.80,-.646,.82),(.31,.08,.76),light,"ControlPanel",.018)
 box("Console_ScreenBezel",(.80,-.696,1.00),(.25,.035,.25),black,"ControlPanel",.014)
 box("Console_CyanScreen",(.80,-.718,1.00),(.202,.012,.198),cyan,"ControlPanel",.006)
