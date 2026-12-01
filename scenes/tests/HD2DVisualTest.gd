@@ -7,8 +7,9 @@ extends Node3D
 @export var column_material: Material
 @export_range(40.0, 90.0, 1.0) var background_depth_from_camera: float = 65.0
 
-const CAMERA_TARGET := Vector3(5.6, 0.85, -6.4)
-const INSTRUCTIONS_BASE := "HD-2D Visual Test | WASD: move | E: weld | N: Neon | J: Sign | B: Bg | [/]: Blur | -/=: Bright | F9: Clean"
+# Shift camera and target together to frame the workshop without changing pitch.
+const CAMERA_TARGET := Vector3(5.6, 0.45, -6.711)
+const INSTRUCTIONS_BASE := "HD-2D Visual Test | WASD: move | Shift: run | E: weld | N: Neon | J: Sign | B: Bg | [/]: Blur | -/=: Bright | F9: Clean"
 const BLUR_STEP := 0.5
 const BRIGHTNESS_STEP := 0.05
 

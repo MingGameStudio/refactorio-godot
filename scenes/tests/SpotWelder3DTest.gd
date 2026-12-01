@@ -5,7 +5,6 @@ extends Node3D
 enum State { IDLE, WELDING }
 
 @export_group("Interaction")
-@export var interact_action: StringName = &"hd2d_interact"
 @export var prompt_text: String = "E  启动点焊机"
 
 @export_group("Welding Cycle")
@@ -52,6 +51,7 @@ var _glow_materials: Array[StandardMaterial3D] = []
 
 
 func _ready() -> void:
+	add_to_group(&"hd2d_interactables")
 	prompt_label.text = prompt_text
 	interaction_area.body_entered.connect(_on_interaction_body_entered)
 	interaction_area.body_exited.connect(_on_interaction_body_exited)
@@ -79,12 +79,12 @@ func start_welding() -> bool:
 	return true
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if state != State.IDLE or not is_player_in_range():
-		return
-	if event.is_action_pressed(interact_action) and not event.is_echo():
-		if start_welding():
-			get_viewport().set_input_as_handled()
+func can_interact(player: Node3D) -> bool:
+	return state == State.IDLE and _bodies_in_range.has(player)
+
+
+func interact(player: Node3D) -> bool:
+	return can_interact(player) and start_welding()
 
 
 func _process(delta: float) -> void:

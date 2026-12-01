@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://celn6yglnp3if" path="res://scenes/tests/HD2DVisualTest.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://d8byygc3er2k" path="res://assets/models/apartment_shell.glb" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/tests/Player3DTest.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://cjwmhkfe7ln1v" path="res://scenes/tests/Player3DTest.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/tests/SpotWelder3DTest.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/tests/NeonBackdropRig.tscn" id="5"]
 [ext_resource type="Material" uid="uid://h0hcolycngdw" path="res://scenes/tests/materials/CyberBackgroundBlur.tres" id="6"]
@@ -12,6 +12,7 @@
 [ext_resource type="Material" path="res://scenes/tests/materials/WorkshopColumn.tres" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/tests/WorkshopBaseboards.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/props/KowloonNeonSign3D.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/tests/XuZhixia3D.tscn" id="13_npc"]
 
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
@@ -50,10 +51,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -4.8)
 [node name="Player3DTest" parent="." unique_id=1389444526 instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.05, -3.5)
 
+[node name="XuZhixia3D" parent="." unique_id=1620122153 instance=ExtResource("13_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0.05, -3.9296007)
+body_collision_radius = 0.22
+
 [node name="Camera3D" type="Camera3D" parent="." unique_id=738983477]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 16.4, 13.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 16, 13.289)
 current = true
-fov = 35.0
+fov = 30.2
 size = 16.0
 near = 0.1
 far = 120.0
@@ -147,4 +152,4 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
-text = "HD-2D Visual Test | WASD: move | 1.9 m character | Y-Billboard"
+text = "HD-2D Visual Test | WASD: move | 120% character | Y-Billboard"

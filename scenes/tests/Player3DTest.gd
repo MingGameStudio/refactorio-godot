@@ -1,28 +1,56 @@
 extends CharacterBody3D
 ## Isolated HD-2D experiment. The production Worker controller is never instantiated.
 
-@export var move_speed: float = 3.0
-const CHARACTER_HEIGHT: float = 1.6
+@export var move_speed: float = 2.0
+@export var run_speed: float = 3.5
+@export var interact_action: StringName = &"hd2d_interact"
+# Keep visual scale separate from the body transform so movement and physics
+# retain their world-space units. Y stretch compensates the elevated camera.
+@export_range(0.5, 2.0, 0.01) var visual_scale: float = 1.2
+@export_range(1.0, 1.5, 0.01) var vertical_stretch: float = 1.25
+const CHARACTER_HEIGHT: float = 1.44
+const WALL_CLEARANCE: float = 0.01
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 @onready var contact_shadow: MeshInstance3D = $ContactShadow
 
 func _ready() -> void:
-	# Read the original scene's resource, without running any of its gameplay nodes.
-	var source: PackedScene = load("res://Worker.tscn")
-	var state: SceneState = source.get_state()
-	for node_index in range(state.get_node_count()):
-		if state.get_node_name(node_index) != &"AnimatedSprite2D":
-			continue
-		for property_index in range(state.get_node_property_count(node_index)):
-			if state.get_node_property_name(node_index, property_index) == &"sprite_frames":
-				sprite.sprite_frames = state.get_node_property_value(node_index, property_index)
-	assert(sprite.sprite_frames != null, "Worker SpriteFrames could not be found")
-	var frame_height: float = sprite.sprite_frames.get_frame_texture(&"walk", 0).get_height()
-	sprite.pixel_size = CHARACTER_HEIGHT / frame_height
-	sprite.position.y = CHARACTER_HEIGHT * 0.5
+	assert(sprite.sprite_frames != null, "Worker animation SpriteFrames must be assigned")
+	var frame_height: float = sprite.sprite_frames.get_frame_texture(&"idle", 0).get_height()
+	sprite.pixel_size = CHARACTER_HEIGHT * visual_scale / frame_height
+	sprite.scale = Vector3(1.0, vertical_stretch, 1.0)
+	var visual_height := CHARACTER_HEIGHT * visual_scale * vertical_stretch
+	sprite.position.y = visual_height * 0.5
+	# A fully camera-facing quad tilts into walls under the elevated camera.
+	# Keep it upright, with real depth testing so foreground walls still occlude it.
+	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	var max_width: float = 0.0
+	for animation in sprite.sprite_frames.get_animation_names():
+		for frame in sprite.sprite_frames.get_frame_count(animation):
+			max_width = maxf(max_width, sprite.sprite_frames.get_frame_texture(animation, frame).get_width())
+	var collider: CollisionShape3D = $CollisionShape3D
+	var capsule := CapsuleShape3D.new()
+	capsule.height = visual_height
+	capsule.radius = max_width * sprite.pixel_size * 0.5 + WALL_CLEARANCE
+	collider.shape = capsule
+	collider.position.y = visual_height * 0.5
 	contact_shadow.top_level = true
 	contact_shadow.hide()
 	sprite.play(&"idle")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed(interact_action) or event.is_echo():
+		return
+	var nearest: Node3D = null
+	var nearest_distance: float = INF
+	for candidate in get_tree().get_nodes_in_group(&"hd2d_interactables"):
+		if not candidate.can_interact(self):
+			continue
+		var distance := global_position.distance_squared_to(candidate.global_position)
+		if distance < nearest_distance:
+			nearest = candidate
+			nearest_distance = distance
+	if nearest != null and nearest.interact(self):
+		get_viewport().set_input_as_handled()
 
 func _update_contact_shadow() -> void:
 	# Project onto real ground independently of the player's vertical position.
@@ -46,8 +74,10 @@ func _physics_process(delta: float) -> void:
 		forward.y = 0.0
 		forward = forward.normalized()
 	var direction := right * input.x - forward * input.y
-	velocity.x = direction.x * move_speed
-	velocity.z = direction.z * move_speed
+	var running := Input.is_action_pressed("hd2d_run") and not input.is_zero_approx()
+	var speed := run_speed if running else move_speed
+	velocity.x = direction.x * speed
+	velocity.z = direction.z * speed
 	if not is_on_floor():
 		velocity.y -= 9.8 * delta
 	else:
@@ -57,4 +87,7 @@ func _physics_process(delta: float) -> void:
 	if not is_zero_approx(input.x):
 		sprite.flip_h = input.x < 0.0
 	var horizontal_speed := Vector2(get_real_velocity().x, get_real_velocity().z).length()
-	sprite.play(&"walk" if horizontal_speed > 0.05 else &"idle")
+	if horizontal_speed <= 0.05:
+		sprite.play(&"idle")
+	else:
+		sprite.play(&"run" if running else &"walk")
