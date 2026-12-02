@@ -112,7 +112,7 @@ offset_right = 404.0
 offset_bottom = 138.0
 mouse_filter = 2
 theme_override_font_sizes/font_size = 25
-text = "0 / 5"
+text = "0 / 3"
 vertical_alignment = 1
 text_overrun_behavior = 3
 horizontal_alignment = 2
@@ -175,28 +175,6 @@ texture_under = ExtResource("empty")
 texture_progress = ExtResource("filled")
 
 [node name="Cell3" type="TextureProgressBar" parent="Panel/ProgressCells"]
-custom_minimum_size = Vector2(28, 30)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-max_value = 1.0
-step = 1.0
-nine_patch_stretch = true
-texture_under = ExtResource("empty")
-texture_progress = ExtResource("filled")
-
-[node name="Cell4" type="TextureProgressBar" parent="Panel/ProgressCells"]
-custom_minimum_size = Vector2(28, 30)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-max_value = 1.0
-step = 1.0
-nine_patch_stretch = true
-texture_under = ExtResource("empty")
-texture_progress = ExtResource("filled")
-
-[node name="Cell5" type="TextureProgressBar" parent="Panel/ProgressCells"]
 custom_minimum_size = Vector2(28, 30)
 layout_mode = 2
 size_flags_horizontal = 3

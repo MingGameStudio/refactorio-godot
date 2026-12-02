@@ -1,0 +1,28 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scenes/props/RawMaterialDelivery3D.gd" id="1"]
+[sub_resource type="StandardMaterial3D" id="PadMaterial"]
+albedo_color = Color(0.22, 0.24, 0.22, 1)
+roughness = 0.95
+[sub_resource type="BoxMesh" id="Pad"]
+size = Vector3(1.3, 0.02, 1.1)
+material = SubResource("PadMaterial")
+[sub_resource type="StandardMaterial3D" id="StripeMaterial"]
+albedo_color = Color(0.9, 0.6, 0.04, 1)
+roughness = 0.9
+[sub_resource type="BoxMesh" id="Stripe"]
+size = Vector3(1.2, 0.005, 0.055)
+material = SubResource("StripeMaterial")
+[node name="RawMaterialDelivery3D" type="Node3D"]
+script = ExtResource("1")
+[node name="Pad" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.01, 0)
+mesh = SubResource("Pad")
+[node name="FrontStripe" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.023, 0.48)
+mesh = SubResource("Stripe")
+[node name="RearStripe" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.023, -0.48)
+mesh = SubResource("Stripe")
+[node name="SpawnPoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.022, 0)
+[node name="Supplies" type="Node3D" parent="."]

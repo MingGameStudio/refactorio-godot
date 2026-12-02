@@ -4,7 +4,9 @@ extends Resource
 @export var heading: String = "新订单"
 @export var title: String = "电池组"
 @export_multiline var description_template: String = "生产 {quantity} 组电池"
-@export var quantity: int = 5
+# Per-order requirements are configured in the .tres resource.
+@export var quantity: int = 1
+@export var cells_per_pack: int = 2
 @export var reward: int = 100
 @export var icon: Texture2D
 @export var reward_label: String = "任务奖励"
@@ -13,3 +15,6 @@ extends Resource
 
 func description() -> String:
 	return description_template.format({"quantity": quantity})
+
+func required_cell_count() -> int:
+	return maxi(0, quantity) * maxi(0, cells_per_pack)

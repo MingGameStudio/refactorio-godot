@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/KowloonNeonSign3D.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/tests/XuZhixia3D.tscn" id="13_npc"]
 [ext_resource type="PackedScene" path="res://scenes/ui/task_order/TaskOrderHUD.tscn" id="14_hud"]
+[ext_resource type="PackedScene" path="res://scenes/props/RawMaterialDelivery3D.tscn" id="15_delivery"]
 
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
@@ -160,4 +161,8 @@ text = "HD-2D Visual Test | WASD: move | 120% character | Y-Billboard"
 
 [node name="TaskOrderHUD" parent="." instance=ExtResource("14_hud")]
 
+[node name="RawMaterialDelivery3D" parent="." instance=ExtResource("15_delivery")]
+position = Vector3(2.3, 0, -1.8)
+
 [connection signal="order_accepted" from="XuZhixia3D" to="TaskOrderHUD" method="set_order"]
+[connection signal="order_accepted" from="XuZhixia3D" to="RawMaterialDelivery3D" method="supply_order"]

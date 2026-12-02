@@ -35,6 +35,8 @@ func run() -> void:
 	var npc = world.get_node("XuZhixia3D")
 	var welder = world.get_node("SpotWelder3DTest")
 	var hud = world.get_node("TaskOrderHUD")
+	var required: int = npc.available_order.quantity
+	check(required == 3, "Current battery order data requires three packs")
 	npc.interacted.connect(func(): interaction_count += 1)
 	await settle()
 	check(not hud.visible, "Order HUD is hidden before acceptance")
@@ -49,6 +51,7 @@ func run() -> void:
 	press_e()
 	check(interaction_count == 1, "Physical E emits exactly one interacted signal")
 	check(npc.order_ui.is_open and not npc.has_accepted_order, "First E opens without accepting")
+	check(npc.order_ui._labels["Description"].text == npc.available_order.description(), "Offer description uses the configured order quantity")
 	var before: Vector3 = player.position
 	Input.action_press("move_right")
 	await settle()
@@ -84,7 +87,7 @@ func run() -> void:
 	press_e()
 	check(npc.has_accepted_order and not npc.order_ui.is_open and not npc.task_marker.visible, "Second E accepts and hides task marker")
 	check(accepted_count[0] == 1 and player.interaction_modal == null, "Acceptance emits once and releases modal")
-	check(hud.visible and hud.progress_label.text == "0 / 5" and hud.cells.get_child_count() == 5, "Accepted order shows HUD with five empty cells")
+	check(hud.visible and hud.progress_label.text == "0 / %d" % required and hud.cells.get_child_count() == required, "Accepted order shows HUD with the configured number of empty cells")
 	for cell in hud.cells.get_children():
 		check(cell.value == 0, "Initial progress cell is empty")
 	if "--capture" in OS.get_cmdline_user_args():
@@ -92,13 +95,13 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://scenes/tests/.runtime/task_order_hud_0.png")
 	hud.set_progress(2)
-	check(hud.progress_label.text == "2 / 5" and hud.cells.get_child(1).value == 1 and hud.cells.get_child(2).value == 0, "Progress fills exactly two cells")
+	check(hud.progress_label.text == "2 / %d" % required and hud.cells.get_child(1).value == 1 and hud.cells.get_child(2).value == 0, "Progress fills exactly two cells")
 	if "--capture" in OS.get_cmdline_user_args():
 		await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://scenes/tests/.runtime/task_order_hud_2.png")
 	hud.set_progress(99)
-	check(hud.progress == 5 and hud.cells.get_child(4).value == 1, "Progress clamps to order quantity")
+	check(hud.progress == required and hud.cells.get_child(required - 1).value == 1, "Progress clamps to order quantity")
 	hud.set_progress(-1)
 	check(hud.progress == 0 and hud.cells.get_child(0).value == 0, "Negative progress clamps to zero")
 	var hud_data = npc.available_order.duplicate()

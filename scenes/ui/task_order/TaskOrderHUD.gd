@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Static artwork and five preview cells are authored in TaskOrderHUD.tscn.
+## Static artwork and default preview cells are authored in TaskOrderHUD.tscn.
 ## Only additional cells for a different order quantity are created at runtime.
 var order: Resource
 var progress: int = 0
