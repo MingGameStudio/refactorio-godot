@@ -34,8 +34,10 @@ func run() -> void:
 	var player = world.get_node("Player3DTest")
 	var npc = world.get_node("XuZhixia3D")
 	var welder = world.get_node("SpotWelder3DTest")
+	var hud = world.get_node("TaskOrderHUD")
 	npc.interacted.connect(func(): interaction_count += 1)
 	await settle()
+	check(not hud.visible, "Order HUD is hidden before acceptance")
 	check(not npc.prompt_label.visible, "NPC prompt starts hidden outside range")
 	press_e()
 	check(interaction_count == 0, "E outside NPC range does not emit its signal")
@@ -46,8 +48,22 @@ func run() -> void:
 	check(not npc.is_processing_unhandled_input(), "NPC does not handle global input")
 	press_e()
 	check(interaction_count == 1, "Physical E emits exactly one interacted signal")
+	check(npc.order_ui.is_open and not npc.has_accepted_order, "First E opens without accepting")
+	var before: Vector3 = player.position
+	Input.action_press("move_right")
+	await settle()
+	Input.action_release("move_right")
+	check(player.position.distance_to(before) < 0.02, "Modal blocks player movement")
 	press_e(true)
 	check(interaction_count == 1, "Key repeat does not emit another signal")
+	check(not npc.has_accepted_order, "Key repeat does not accept order")
+	var escape := InputEventKey.new()
+	escape.physical_keycode = KEY_ESCAPE
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	root.push_input(escape)
+	check(not npc.order_ui.is_open and npc.task_marker.visible and player.interaction_modal == null, "ESC cancels, preserves marker and unlocks player")
+	check(not hud.visible, "Cancelling the offer keeps the HUD hidden")
 	# Put the welder's interaction zone over the NPC's zone, but farther away.
 	welder.position = npc.position + Vector3(0, 0, -1.28)
 	await settle()
@@ -55,11 +71,76 @@ func run() -> void:
 	check(welder.can_interact(player), "Overlapping-target setup reaches both targets")
 	press_e()
 	check(interaction_count == 2 and not welder.is_welding(), "One E chooses only the nearer NPC")
+	if "--capture" in OS.get_cmdline_user_args():
+		welder.position = Vector3(4.5, 0, -4.8)
+		welder._finish_welding()
+		await settle()
+		world.set_screenshot_mode(true)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://scenes/tests/.runtime/task_order_preview.png")
+	var accepted_count := [0]
+	npc.order_accepted.connect(func(_order): accepted_count[0] += 1)
+	press_e()
+	check(npc.has_accepted_order and not npc.order_ui.is_open and not npc.task_marker.visible, "Second E accepts and hides task marker")
+	check(accepted_count[0] == 1 and player.interaction_modal == null, "Acceptance emits once and releases modal")
+	check(hud.visible and hud.progress_label.text == "0 / 5" and hud.cells.get_child_count() == 5, "Accepted order shows HUD with five empty cells")
+	for cell in hud.cells.get_children():
+		check(cell.value == 0, "Initial progress cell is empty")
+	if "--capture" in OS.get_cmdline_user_args():
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://scenes/tests/.runtime/task_order_hud_0.png")
+	hud.set_progress(2)
+	check(hud.progress_label.text == "2 / 5" and hud.cells.get_child(1).value == 1 and hud.cells.get_child(2).value == 0, "Progress fills exactly two cells")
+	if "--capture" in OS.get_cmdline_user_args():
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://scenes/tests/.runtime/task_order_hud_2.png")
+	hud.set_progress(99)
+	check(hud.progress == 5 and hud.cells.get_child(4).value == 1, "Progress clamps to order quantity")
+	hud.set_progress(-1)
+	check(hud.progress == 0 and hud.cells.get_child(0).value == 0, "Negative progress clamps to zero")
+	var hud_data = npc.available_order.duplicate()
+	hud_data.quantity = 8
+	hud_data.title = "测试订单"
+	hud_data.reward = 240
+	hud.set_order(hud_data)
+	check(hud.cells.get_child_count() == 8 and hud.get_node("Panel/Title").text == "测试订单" and hud.get_node("Panel/Reward").text == "$240", "HUD updates order data and creates the requested number of cells")
+	hud_data.quantity = 3
+	hud.refresh_order()
+	check(hud.cells.get_child_count() == 3 and hud.progress_label.text == "0 / 3", "Refreshing data removes surplus cells")
+	hud_data.quantity = 0
+	hud.refresh_order()
+	check(hud.progress_label.text == "0 / 0" and not hud.cells.get_child(0).visible, "Zero quantity is safe")
+	hud.clear_order()
+	check(not hud.visible and hud.order == null, "HUD can clear an order")
+	hud.set_order(npc.available_order)
+	npc.order_ui.accept()
+	check(accepted_count[0] == 1, "Closed modal cannot accept twice")
+	check(not npc.can_interact(player), "Accepted order cannot be offered again")
 	player.position = Vector3(8, 0.05, -2)
 	player.velocity = Vector3.ZERO
 	await settle()
 	check(not npc.prompt_label.visible, "Leaving range hides prompt")
 	press_e()
 	check(interaction_count == 2, "E after leaving does not emit signal")
+	# Reuse the UI with another order, exercising data binding and mouse buttons.
+	var modal = load("res://scenes/ui/task_order/TaskOrderUI.tscn").instantiate()
+	world.add_child(modal)
+	var data = npc.available_order.duplicate()
+	data.order_id = "042"
+	data.title = "替换电池"
+	data.quantity = 12
+	data.reward = 250
+	modal.open_order(data, player)
+	check(modal._labels["Title"].text == "替换电池" and modal._labels["Description"].text == "生产 12 组电池" and modal._labels["Reward"].text == "$250", "Order title, quantity and reward bind dynamically")
+	modal._cancel.pressed.emit()
+	check(not modal.is_open and player.interaction_modal == null, "Cancel button closes modal")
+	modal.open_order(data, player)
+	var button_accepts := [0]
+	modal.accepted.connect(func(_data): button_accepts[0] += 1)
+	modal._accept.pressed.emit()
+	check(button_accepts[0] == 1 and not modal.is_open, "Accept button emits acceptance and closes modal")
 	print("XU ZHIXIA INTERACTION RESULT: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

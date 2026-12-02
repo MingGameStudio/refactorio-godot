@@ -1,0 +1,235 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/task_order/TaskOrderUI.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/Panel.svg" id="panel"]
+[ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/Indicator.svg" id="indicator"]
+[ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/Stripes.svg" id="stripes"]
+[ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/Accept.svg" id="accept"]
+[ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/Cancel.svg" id="cancel"]
+[ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/BatteryCrate.png" id="crate"]
+
+[sub_resource type="SystemFont" id="OrderFont"]
+font_names = PackedStringArray("Microsoft YaHei", "Noto Sans CJK SC", "Bahnschrift", "Sans-Serif")
+
+[sub_resource type="Theme" id="OrderTheme"]
+default_font = SubResource("OrderFont")
+Button/font_sizes/font_size = 28
+
+[sub_resource type="StyleBoxTexture" id="accept_Normal"]
+texture = ExtResource("accept")
+
+[sub_resource type="StyleBoxTexture" id="accept_Hover"]
+texture = ExtResource("accept")
+modulate_color = Color(1.25, 1.25, 1.25, 1)
+
+[sub_resource type="StyleBoxTexture" id="accept_Pressed"]
+texture = ExtResource("accept")
+modulate_color = Color(0.8, 0.8, 0.8, 1)
+
+[sub_resource type="StyleBoxTexture" id="cancel_Normal"]
+texture = ExtResource("cancel")
+
+[sub_resource type="StyleBoxTexture" id="cancel_Hover"]
+texture = ExtResource("cancel")
+modulate_color = Color(1.25, 1.25, 1.25, 1)
+
+[sub_resource type="StyleBoxTexture" id="cancel_Pressed"]
+texture = ExtResource("cancel")
+modulate_color = Color(0.8, 0.8, 0.8, 1)
+
+[node name="TaskOrderUI" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+texture_filter = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("OrderTheme")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.015, 0.025, 0.42)
+
+[node name="OrderPanel" type="Control" parent="Root"]
+layout_mode = 0
+offset_left = 482.0
+offset_top = 132.3
+offset_right = 1182.0
+offset_bottom = 562.3
+
+[node name="Frame" type="TextureRect" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 700.0
+offset_bottom = 430.0
+mouse_filter = 2
+texture = ExtResource("panel")
+expand_mode = 1
+
+[node name="Indicator" type="TextureRect" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 43.0
+offset_top = 20.0
+offset_right = 87.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = ExtResource("indicator")
+expand_mode = 1
+
+[node name="HeaderStripes" type="TextureRect" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 532.0
+offset_top = 64.0
+offset_right = 658.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("stripes")
+expand_mode = 1
+
+[node name="RewardStripes" type="TextureRect" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 576.0
+offset_top = 298.0
+offset_right = 658.0
+offset_bottom = 314.0
+mouse_filter = 2
+texture = ExtResource("stripes")
+expand_mode = 1
+
+[node name="Heading" type="Label" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 101.0
+offset_top = 12.0
+offset_right = 351.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.88235294, 0.8745098, 0.83137255, 1)
+theme_override_font_sizes/font_size = 40
+text = "新订单"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="OrderID" type="Label" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 57.0
+offset_right = 342.0
+offset_bottom = 88.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.48627451, 0.5372549, 0.54509804, 1)
+theme_override_font_sizes/font_size = 25
+text = "订单 001"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Title" type="Label" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 273.0
+offset_top = 107.0
+offset_right = 667.0
+offset_bottom = 165.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.90196078, 0.88627451, 0.83529412, 1)
+theme_override_font_sizes/font_size = 50
+text = "电池组"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Description" type="Label" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 275.0
+offset_top = 174.0
+offset_right = 665.0
+offset_bottom = 242.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75686275, 0.78431373, 0.77647059, 1)
+theme_override_font_sizes/font_size = 31
+text = "生产 5 组电池"
+vertical_alignment = 1
+text_overrun_behavior = 3
+autowrap_mode = 3
+
+[node name="RewardLabel" type="Label" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 267.0
+offset_right = 253.0
+offset_bottom = 319.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.6745098, 0.25882353, 1)
+theme_override_font_sizes/font_size = 36
+text = "任务奖励"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Reward" type="Label" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 256.0
+offset_top = 264.0
+offset_right = 546.0
+offset_bottom = 319.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.74117647, 0.0, 1)
+theme_override_font_sizes/font_size = 42
+text = "$100"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="ItemIcon" type="TextureRect" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 51.0
+offset_top = 101.0
+offset_right = 220.0
+offset_bottom = 251.0
+mouse_filter = 2
+texture = ExtResource("crate")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Cancel" type="Button" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 339.0
+offset_right = 327.0
+offset_bottom = 399.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.89803922, 0.88627451, 0.84313725, 1)
+theme_override_colors/font_hover_color = Color(0.89803922, 0.88627451, 0.84313725, 1)
+theme_override_colors/font_pressed_color = Color(0.89803922, 0.88627451, 0.84313725, 1)
+theme_override_styles/normal = SubResource("cancel_Normal")
+theme_override_styles/hover = SubResource("cancel_Hover")
+theme_override_styles/pressed = SubResource("cancel_Pressed")
+theme_override_styles/disabled = SubResource("cancel_Normal")
+text = "ESC  取消"
+
+[node name="Accept" type="Button" parent="Root/OrderPanel"]
+layout_mode = 0
+offset_left = 358.0
+offset_top = 339.0
+offset_right = 648.0
+offset_bottom = 399.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1.0, 0.80392157, 0.14509804, 1)
+theme_override_colors/font_hover_color = Color(1.0, 0.80392157, 0.14509804, 1)
+theme_override_colors/font_pressed_color = Color(1.0, 0.80392157, 0.14509804, 1)
+theme_override_styles/normal = SubResource("accept_Normal")
+theme_override_styles/hover = SubResource("accept_Hover")
+theme_override_styles/pressed = SubResource("accept_Pressed")
+theme_override_styles/disabled = SubResource("accept_Normal")
+text = "E  接受订单"
+
+[connection signal="pressed" from="Root/OrderPanel/Cancel" to="." method="cancel"]
+[connection signal="pressed" from="Root/OrderPanel/Accept" to="." method="accept"]

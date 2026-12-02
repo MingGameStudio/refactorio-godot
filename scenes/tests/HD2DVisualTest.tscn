@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/tests/WorkshopBaseboards.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/props/KowloonNeonSign3D.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/tests/XuZhixia3D.tscn" id="13_npc"]
+[ext_resource type="PackedScene" path="res://scenes/ui/task_order/TaskOrderHUD.tscn" id="14_hud"]
 
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
@@ -147,9 +148,16 @@ mesh = SubResource("CyberCityQuad")
 
 [node name="Label" type="Label" parent="Instructions" unique_id=624423921]
 offset_left = 16.0
-offset_top = 12.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -58.0
+offset_bottom = -12.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 text = "HD-2D Visual Test | WASD: move | 120% character | Y-Billboard"
+
+[node name="TaskOrderHUD" parent="." instance=ExtResource("14_hud")]
+
+[connection signal="order_accepted" from="XuZhixia3D" to="TaskOrderHUD" method="set_order"]

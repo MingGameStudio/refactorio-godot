@@ -4,6 +4,7 @@ extends CharacterBody3D
 @export var move_speed: float = 2.0
 @export var run_speed: float = 3.5
 @export var interact_action: StringName = &"hd2d_interact"
+var interaction_modal: Node = null
 # Keep visual scale separate from the body transform so movement and physics
 # retain their world-space units. Y stretch compensates the elevated camera.
 @export_range(0.5, 2.0, 0.01) var visual_scale: float = 1.2
@@ -38,6 +39,10 @@ func _ready() -> void:
 	sprite.play(&"idle")
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(interaction_modal):
+		interaction_modal.handle_input(event)
+		get_viewport().set_input_as_handled()
+		return
 	if not event.is_action_pressed(interact_action) or event.is_echo():
 		return
 	var nearest: Node3D = null
@@ -63,6 +68,8 @@ func _update_contact_shadow() -> void:
 
 func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if is_instance_valid(interaction_modal):
+		input = Vector2.ZERO
 	var camera := get_viewport().get_camera_3d()
 	var right := Vector3.RIGHT
 	var forward := Vector3.FORWARD

@@ -4,6 +4,10 @@ extends "res://scenes/tests/Player3DTest.gd"
 
 @export_range(0.1, 0.5, 0.01) var body_collision_radius: float = 0.22
 signal interacted
+signal order_accepted(order: Resource)
+@export var available_order: Resource = preload("res://scenes/ui/task_order/BatteryOrder.tres")
+var has_accepted_order: bool = false
+var order_ui: CanvasLayer
 
 @onready var interaction_area: Area3D = $InteractionArea
 @onready var prompt_label: Label3D = $PromptLabel
@@ -26,6 +30,10 @@ func _ready() -> void:
 	interaction_area.body_entered.connect(_on_interaction_range_changed)
 	interaction_area.body_exited.connect(_on_interaction_range_changed)
 	prompt_label.hide()
+	order_ui = preload("res://scenes/ui/task_order/TaskOrderUI.tscn").instantiate()
+	add_child(order_ui)
+	order_ui.accepted.connect(_on_order_accepted)
+	order_ui.cancelled.connect(_refresh_prompt)
 	# Resize a private mesh: the ground projection resets the shadow transform.
 	var shadow_mesh := contact_shadow.mesh.duplicate() as PlaneMesh
 	shadow_mesh.size *= visual_scale / 1.2
@@ -48,17 +56,28 @@ func _process(delta: float) -> void:
 	task_marker.position.y = _task_marker_base_y + sin(_task_marker_time * TAU / TASK_MARKER_PERIOD) * _task_marker_amplitude
 
 func can_interact(player: Node3D) -> bool:
-	return interaction_area.overlaps_body(player)
+	return not has_accepted_order and not order_ui.is_open and interaction_area.overlaps_body(player)
 
 func interact(player: Node3D) -> bool:
 	if not can_interact(player):
 		return false
 	interacted.emit()
 	print("Interacted with Xu Zhixia")
+	order_ui.open_order(available_order, player)
+	_refresh_prompt()
 	return true
 
 func _on_interaction_range_changed(_body: Node3D) -> void:
-	prompt_label.visible = interaction_area.has_overlapping_bodies()
+	_refresh_prompt()
+
+func _refresh_prompt() -> void:
+	prompt_label.visible = not has_accepted_order and not order_ui.is_open and interaction_area.has_overlapping_bodies()
+
+func _on_order_accepted(order: Resource) -> void:
+	has_accepted_order = true
+	task_marker.hide()
+	_refresh_prompt()
+	order_accepted.emit(order)
 
 func _physics_process(delta: float) -> void:
 	velocity.x = 0.0

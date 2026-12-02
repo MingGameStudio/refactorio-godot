@@ -1,0 +1,208 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/task_order/TaskOrderHUD.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/HUDPanel.svg" id="panel"]
+[ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/Indicator.svg" id="indicator"]
+[ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/Stripes.svg" id="stripes"]
+[ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/BatteryCrate.png" id="crate"]
+[ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/ProgressEmpty.svg" id="empty"]
+[ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/ProgressFilled.svg" id="filled"]
+
+[sub_resource type="SystemFont" id="Font"]
+font_names = PackedStringArray("Microsoft YaHei", "Noto Sans CJK SC", "Bahnschrift", "Sans-Serif")
+
+[sub_resource type="Theme" id="Theme"]
+default_font = SubResource("Font")
+Label/colors/font_color = Color(0.9, 0.89, 0.84, 1)
+
+[node name="TaskOrderHUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("script")
+
+[node name="Panel" type="Control" parent="."]
+texture_filter = 2
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 440.0
+offset_bottom = 234.0
+mouse_filter = 2
+theme = SubResource("Theme")
+
+[node name="Frame" type="TextureRect" parent="Panel"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 420.0
+offset_bottom = 214.0
+mouse_filter = 2
+texture = ExtResource("panel")
+expand_mode = 1
+
+[node name="Indicator" type="TextureRect" parent="Panel"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 12.0
+offset_right = 58.0
+offset_bottom = 46.0
+mouse_filter = 2
+texture = ExtResource("indicator")
+expand_mode = 1
+
+[node name="HeaderStripes" type="TextureRect" parent="Panel"]
+layout_mode = 0
+offset_left = 316.0
+offset_top = 40.0
+offset_right = 393.0
+offset_bottom = 53.0
+mouse_filter = 2
+texture = ExtResource("stripes")
+expand_mode = 1
+
+[node name="FooterStripes" type="TextureRect" parent="Panel"]
+layout_mode = 0
+offset_left = 337.0
+offset_top = 184.0
+offset_right = 391.0
+offset_bottom = 195.0
+mouse_filter = 2
+texture = ExtResource("stripes")
+expand_mode = 1
+
+[node name="ItemIcon" type="TextureRect" parent="Panel"]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 59.0
+offset_right = 123.0
+offset_bottom = 144.0
+mouse_filter = 2
+texture = ExtResource("crate")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OrderID" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 10.0
+offset_right = 300.0
+offset_bottom = 49.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "订单 001"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Title" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 161.0
+offset_top = 57.0
+offset_right = 391.0
+offset_bottom = 101.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "电池组"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="ProgressText" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 339.0
+offset_top = 104.0
+offset_right = 404.0
+offset_bottom = 138.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 25
+text = "0 / 5"
+vertical_alignment = 1
+text_overrun_behavior = 3
+horizontal_alignment = 2
+
+[node name="RewardLabel" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 38.0
+offset_top = 158.0
+offset_right = 113.0
+offset_bottom = 198.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 27
+text = "报酬"
+vertical_alignment = 1
+text_overrun_behavior = 3
+theme_override_colors/font_color = Color(1, 0.72, 0.05, 1)
+
+[node name="Reward" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 117.0
+offset_top = 158.0
+offset_right = 328.0
+offset_bottom = 198.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "$100"
+vertical_alignment = 1
+text_overrun_behavior = 3
+theme_override_colors/font_color = Color(1, 0.72, 0.05, 1)
+
+[node name="ProgressCells" type="HBoxContainer" parent="Panel"]
+layout_mode = 0
+offset_left = 161.0
+offset_top = 106.0
+offset_right = 317.0
+offset_bottom = 136.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Cell1" type="TextureProgressBar" parent="Panel/ProgressCells"]
+custom_minimum_size = Vector2(28, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+max_value = 1.0
+step = 1.0
+nine_patch_stretch = true
+texture_under = ExtResource("empty")
+texture_progress = ExtResource("filled")
+
+[node name="Cell2" type="TextureProgressBar" parent="Panel/ProgressCells"]
+custom_minimum_size = Vector2(28, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+max_value = 1.0
+step = 1.0
+nine_patch_stretch = true
+texture_under = ExtResource("empty")
+texture_progress = ExtResource("filled")
+
+[node name="Cell3" type="TextureProgressBar" parent="Panel/ProgressCells"]
+custom_minimum_size = Vector2(28, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+max_value = 1.0
+step = 1.0
+nine_patch_stretch = true
+texture_under = ExtResource("empty")
+texture_progress = ExtResource("filled")
+
+[node name="Cell4" type="TextureProgressBar" parent="Panel/ProgressCells"]
+custom_minimum_size = Vector2(28, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+max_value = 1.0
+step = 1.0
+nine_patch_stretch = true
+texture_under = ExtResource("empty")
+texture_progress = ExtResource("filled")
+
+[node name="Cell5" type="TextureProgressBar" parent="Panel/ProgressCells"]
+custom_minimum_size = Vector2(28, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+max_value = 1.0
+step = 1.0
+nine_patch_stretch = true
+texture_under = ExtResource("empty")
+texture_progress = ExtResource("filled")
