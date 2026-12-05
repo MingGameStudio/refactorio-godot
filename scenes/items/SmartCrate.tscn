@@ -1,0 +1,16 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://scenes/items/CarryableItem3D.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://assets/models/items/IndustrialCrate.glb" id="model"]
+[ext_resource type="Script" path="res://scenes/items/SmartCrate.gd" id="script"]
+[sub_resource type="BoxShape3D" id="CrateBody"]
+size = Vector3(0.4712, 0.32376, 0.37316)
+[node name="SmartCrate" instance=ExtResource("base")]
+script = ExtResource("script")
+display_name = "智能物流箱"
+[node name="Model" parent="Visual" instance=ExtResource("model")]
+scale = Vector3(0.38, 0.38, 0.38)
+
+[node name="CollisionShape3D" parent="." index="1"]
+position = Vector3(0, 0.16188, 0)
+shape = SubResource("CrateBody")
+

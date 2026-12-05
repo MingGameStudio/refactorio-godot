@@ -4,6 +4,14 @@ extends Node3D
 
 enum State { IDLE, WELDING }
 
+signal battery_produced
+@export var production_enabled: bool = false
+var cells: int = 0
+var batch_order_id: String = ""
+var output_pending: bool = false
+@onready var input_belt: Node3D = get_node_or_null("InputBelt")
+@onready var output_belt: Node3D = get_node_or_null("OutputBelt")
+
 @export_group("Interaction")
 @export var prompt_text: String = "E  启动点焊机"
 
@@ -69,7 +77,7 @@ func is_welding() -> bool:
 
 
 func start_welding() -> bool:
-	if state != State.IDLE:
+	if state != State.IDLE or (production_enabled and (cells < 2 or output_pending)):
 		return false
 	state = State.WELDING
 	weld_elapsed = 0.0
@@ -80,7 +88,20 @@ func start_welding() -> bool:
 
 
 func can_interact(player: Node3D) -> bool:
-	return state == State.IDLE and _bodies_in_range.has(player)
+	return state == State.IDLE and _bodies_in_range.has(player) and not player.is_carrying() and (not production_enabled or (cells == 2 and not output_pending))
+
+func _physics_process(_delta: float) -> void:
+	if not production_enabled:
+		return
+	if output_pending and output_belt.try_insert(&"battery_set", batch_order_id):
+		output_pending = false
+		batch_order_id = ""
+	if state == State.IDLE and not output_pending and cells < 2 and input_belt.is_at_end():
+		if cells == 0 or batch_order_id == input_belt.order_id:
+			batch_order_id = input_belt.order_id
+			cells += 1
+			input_belt.remove_item()
+	_update_prompt_visibility()
 
 
 func interact(player: Node3D) -> bool:
@@ -182,6 +203,10 @@ func _fire_spark_burst() -> void:
 
 
 func _finish_welding() -> void:
+	if production_enabled and state == State.WELDING:
+		cells -= 2
+		output_pending = true
+		battery_produced.emit()
 	state = State.IDLE
 	weld_elapsed = 0.0
 	_spark_flash = 0.0
@@ -237,6 +262,8 @@ func _cache_model_parts() -> void:
 
 func _update_prompt_visibility() -> void:
 	prompt_label.visible = state == State.IDLE and is_player_in_range()
+	if production_enabled:
+		prompt_label.text = "出口堵塞，请取走成品箱" if output_pending else ("E  点焊电池组" if cells == 2 else "等待电芯 %d/2" % cells)
 
 
 func _on_interaction_body_entered(body: Node3D) -> void:

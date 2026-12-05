@@ -62,3 +62,8 @@ func clear_order() -> void:
 	order = null
 	progress = 0
 	hide()
+
+func complete_order(reward: int) -> void:
+	set_progress(order.quantity)
+	progress_label.text = "已交付"
+	$Panel/Reward.text = "+$%d 已到账" % reward

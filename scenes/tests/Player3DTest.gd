@@ -9,6 +9,7 @@ signal carrying_changed(item: Node3D)
 @export var carry_animation_frames: SpriteFrames
 @export_range(0.0, 0.3, 0.01) var carry_run_lowering: float = 0.10
 var carried_item: Node3D
+var credits: int = 0
 var _carry_rest := Transform3D.IDENTITY
 @onready var carry_anchor: Marker3D = $CarryAnchor
 @onready var carried_collision: CollisionShape3D = $CarriedCollision
@@ -22,6 +23,7 @@ const WALL_CLEARANCE: float = 0.01
 @onready var contact_shadow: MeshInstance3D = $ContactShadow
 
 func _ready() -> void:
+	add_to_group(&"hd2d_players")
 	assert(sprite.sprite_frames != null, "Worker animation SpriteFrames must be assigned")
 	var frame_height: float = sprite.sprite_frames.get_frame_texture(&"idle", 0).get_height()
 	sprite.pixel_size = CHARACTER_HEIGHT * visual_scale / frame_height

@@ -131,6 +131,7 @@ func run() -> void:
 	player.velocity = Vector3.ZERO
 	await frames(3)
 	check(welder.is_player_in_range(), "Front welding interaction remains accessible")
+	welder.cells = 2 # Seed the production recipe for this interaction-only test.
 	var interact := InputEventAction.new()
 	interact.action = &"hd2d_interact"
 	interact.pressed = true

@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://celn6yglnp3if" path="res://scenes/tests/HD2DVisualTest.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://d8byygc3er2k" path="res://assets/models/apartment_shell.glb" id="2"]
 [ext_resource type="PackedScene" uid="uid://cjwmhkfe7ln1v" path="res://scenes/tests/Player3DTest.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/tests/SpotWelder3DTest.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/props/SmartCrateWelder3D.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/tests/NeonBackdropRig.tscn" id="5"]
 [ext_resource type="Material" uid="uid://h0hcolycngdw" path="res://scenes/tests/materials/CyberBackgroundBlur.tres" id="6"]
 [ext_resource type="PackedScene" uid="uid://p6c423aije0h" path="res://assets/models/buildings/apartment_facade.glb" id="7"]

@@ -71,6 +71,7 @@ func run() -> void:
 	welder.position = npc.position + Vector3(0, 0, -1.28)
 	await settle()
 	welder.state = 0
+	welder.cells = 2 # Both targets must be eligible to test nearest-target selection.
 	check(welder.can_interact(player), "Overlapping-target setup reaches both targets")
 	press_e()
 	check(interaction_count == 2 and not welder.is_welding(), "One E chooses only the nearer NPC")

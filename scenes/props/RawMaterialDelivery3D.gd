@@ -1,7 +1,7 @@
 extends Node3D
 ## One accepted order ID -> one supply, even after its crate is picked up/freed.
 signal materials_delivered(crate: Node3D)
-@export var crate_scene: PackedScene = preload("res://scenes/items/RawMaterialCrate3D.tscn")
+@export var crate_scene: PackedScene = preload("res://scenes/items/SmartCrate.tscn")
 var supplied_orders: Dictionary = {}
 
 func supply_order(order: Resource) -> void:
@@ -12,7 +12,9 @@ func supply_order(order: Resource) -> void:
 		return
 	var crate = crate_scene.instantiate()
 	crate.order_id = order.order_id
-	crate.cell_count = count
+	if not crate.configure(&"raw_cells", count, count):
+		crate.free()
+		return
 	supplied_orders[order.order_id] = true
 	$Supplies.add_child(crate)
 	crate.global_transform = $SpawnPoint.global_transform

@@ -2,7 +2,6 @@ extends StaticBody3D
 ## Generic single-slot carryable: replace Visual and CollisionShape3D for other goods.
 signal picked_up(player: Node3D)
 @export var item_kind: StringName = &"raw_cells"
-@export var cell_count: int = 0
 @export var order_id: String = ""
 @export var display_name: String = "原料箱"
 var holder: Node3D
@@ -30,11 +29,12 @@ func _process(_delta: float) -> void:
 		return
 	for body in interaction_area.get_overlapping_bodies():
 		if can_interact(body):
-			prompt.text = "E  拾取%s" % display_name
-			if item_kind == &"raw_cells":
-				prompt.text += "（%d 电芯）" % cell_count
+			prompt.text = pickup_prompt()
 			prompt.show()
 			break
+
+func pickup_prompt() -> String:
+	return "E  拾取%s" % display_name
 
 func attach_to(player: Node3D, anchor: Marker3D) -> void:
 	if holder != null:

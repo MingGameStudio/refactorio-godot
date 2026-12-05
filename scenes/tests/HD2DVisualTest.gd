@@ -30,6 +30,9 @@ var _last_vp_size := Vector2.ZERO
 
 
 func _ready() -> void:
+	$XuZhixia3D.order_accepted.connect(_prepare_smart_crate_order)
+	$XuZhixia3D.order_completed.connect(_complete_smart_crate_order)
+	$SpotWelder3DTest/OutputDock.crate_placed.connect(_watch_output_crate)
 	camera_3d.look_at(CAMERA_TARGET, Vector3.UP)
 	for node in $Apartment.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := node as MeshInstance3D
@@ -51,6 +54,26 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_sync_background_to_camera)
 	_sync_background_to_camera()
 	_update_instructions_text()
+
+func _prepare_smart_crate_order(order: Resource) -> void:
+	$SpotWelder3DTest/OutputDock.crate_capacity = order.quantity
+	var crate = $SpotWelder3DTest/OutputDock.crate
+	if is_instance_valid(crate):
+		crate.configure(&"battery_set", order.quantity)
+		_watch_output_crate(crate)
+
+func _watch_output_crate(crate: SmartCrate) -> void:
+	var callback := _refresh_crate_progress.bind(crate)
+	if not crate.contents_changed.is_connected(callback):
+		crate.contents_changed.connect(callback)
+	_refresh_crate_progress(crate)
+
+func _refresh_crate_progress(crate: SmartCrate) -> void:
+	if $XuZhixia3D.has_accepted_order and not $XuZhixia3D.order_delivered:
+		$TaskOrderHUD.set_progress(crate.quantity)
+
+func _complete_smart_crate_order(order: Resource) -> void:
+	$TaskOrderHUD.complete_order(order.reward)
 
 
 func _process(_delta: float) -> void:
