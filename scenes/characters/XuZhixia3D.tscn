@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/Player3DTest.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/characters/XuZhixia3D.gd" id="2_script"]
+[ext_resource type="SpriteFrames" path="res://assets/Animations/XuZhixiaIdle.tres" id="3_frames"]
+[ext_resource type="Texture2D" path="res://assets/UI/HUD/NewTask.png" id="4_task"]
+
+[sub_resource type="CylinderShape3D" id="InteractionShape"]
+height = 2.0
+radius = 1.1
+
+[sub_resource type="SystemFont" id="PromptFont"]
+font_names = PackedStringArray("Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Sans-Serif")
+subpixel_positioning = 0
+
+[node name="XuZhixia3D" instance=ExtResource("1_base")]
+collision_layer = 1
+script = ExtResource("2_script")
+carry_animation_frames = null
+visual_scale = 1.08
+body_collision_radius = 0.198
+metadata/npc_id = "xu_zhixia"
+metadata/display_name = "徐知夏"
+
+[node name="AnimatedSprite3D" parent="." index="0"]
+position = Vector3(0, 0.972, 0)
+pixel_size = 0.0025003215
+sprite_frames = ExtResource("3_frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="TaskMarker" type="Sprite3D" parent="."]
+position = Vector3(0, 2.31336, 0)
+cast_shadow = 0
+pixel_size = 0.0027240764
+billboard = 2
+shaded = false
+texture_filter = 1
+texture = ExtResource("4_task")
+
+[node name="InteractionArea" type="Area3D" parent="."]
+position = Vector3(0, 1, 0)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+shape = SubResource("InteractionShape")
+
+[node name="PromptLabel" type="Label3D" parent="."]
+visible = false
+position = Vector3(0, 2.95, 0)
+billboard = 1
+no_depth_test = true
+shaded = false
+render_priority = 10
+outline_render_priority = 9
+pixel_size = 0.0085
+font = SubResource("PromptFont")
+font_size = 48
+outline_size = 12
+modulate = Color(1, 0.96, 0.84, 1)
+outline_modulate = Color(0.06, 0.08, 0.11, 0.92)
+text = "E  与徐知夏交谈"

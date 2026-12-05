@@ -1,0 +1,209 @@
+[gd_scene format=3 uid="uid://cdnjxmeup67ox"]
+
+[ext_resource type="AudioStream" uid="uid://dy35awv0j88di" path="res://assets/audio/sfx/WeldingBuzz0.wav" id="buzz0"]
+[ext_resource type="AudioStream" uid="uid://brg5wyd1k7gdu" path="res://assets/audio/sfx/WeldingBuzz1.wav" id="buzz1"]
+[ext_resource type="Texture2D" uid="uid://dvdqbkt7mmml4" path="res://assets/UI/Title/TitleLogo.png" id="logo"]
+[ext_resource type="Script" path="res://TitleScreen.gd" id="script"]
+[ext_resource type="AudioStream" uid="uid://cipcphl6kugct" path="res://assets/audio/music/Corridor Breathing.mp3" id="title_music"]
+[ext_resource type="VideoStream" uid="uid://dt0udbppkyh65" path="res://assets/Videos/TitleAnimation.ogv" id="video"]
+[ext_resource type="Script" path="res://TitleWeldingAudio.gd" id="weld_audio"]
+
+[sub_resource type="Gradient" id="ShadeGradient"]
+offsets = PackedFloat32Array(0, 0.35, 0.75, 1)
+colors = PackedColorArray(0.015, 0.02, 0.025, 0.45, 0.015, 0.02, 0.025, 0.22, 0.015, 0.02, 0.025, 0, 0.015, 0.02, 0.025, 0)
+
+[sub_resource type="GradientTexture2D" id="Shade"]
+gradient = SubResource("ShadeGradient")
+width = 512
+height = 2
+
+[sub_resource type="AtlasTexture" id="TitleLogo"]
+atlas = ExtResource("logo")
+region = Rect2(100, 218, 1736, 400)
+filter_clip = true
+
+[sub_resource type="SystemFont" id="EnglishFont"]
+font_names = PackedStringArray("Bahnschrift", "Arial", "Sans-Serif")
+font_weight = 700
+
+[sub_resource type="FontVariation" id="SubtitleFont"]
+base_font = SubResource("EnglishFont")
+variation_opentype = {
+2003072104: 100,
+2003265652: 700
+}
+spacing_glyph = 36
+
+[sub_resource type="StyleBoxEmpty" id="ClearStyle"]
+
+[sub_resource type="SystemFont" id="MenuFont"]
+font_names = PackedStringArray("Microsoft YaHei", "Noto Sans CJK SC", "Sans-Serif")
+
+[sub_resource type="Theme" id="MenuTheme"]
+default_font = SubResource("MenuFont")
+Button/colors/font_color = Color(0.88, 0.865, 0.8, 1)
+Button/colors/font_disabled_color = Color(0.47, 0.46, 0.43, 1)
+Button/colors/font_focus_color = Color(0.97, 0.94, 0.85, 1)
+Button/colors/font_hover_color = Color(1, 0.56, 0.24, 1)
+Button/colors/font_pressed_color = Color(1, 0.7, 0.38, 1)
+Button/font_sizes/font_size = 44
+Button/styles/disabled = SubResource("ClearStyle")
+Button/styles/focus = SubResource("ClearStyle")
+Button/styles/hover = SubResource("ClearStyle")
+Button/styles/normal = SubResource("ClearStyle")
+Button/styles/pressed = SubResource("ClearStyle")
+
+[node name="TitleScreen" type="Control" unique_id=1912615672]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+
+[node name="Background" type="Control" parent="." unique_id=940337270]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Black" type="ColorRect" parent="Background" unique_id=689568833]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.015, 0.02, 0.025, 1)
+
+[node name="Video" type="VideoStreamPlayer" parent="Background" unique_id=934759308]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+stream = ExtResource("video")
+volume_db = -80.0
+autoplay = true
+expand = true
+
+[node name="Shade" type="TextureRect" parent="." unique_id=606991308]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Shade")
+expand_mode = 1
+
+[node name="Layout" type="Control" parent="." unique_id=640669529]
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="Title" type="TextureRect" parent="Layout" unique_id=1247936978]
+texture_filter = 2
+layout_mode = 0
+offset_left = 67.0
+offset_top = 158.0
+offset_right = 616.0
+offset_bottom = 284.5
+mouse_filter = 2
+texture = SubResource("TitleLogo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Subtitle" type="Label" parent="Layout" unique_id=612701472]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 287.0
+offset_right = 610.0
+offset_bottom = 328.0
+theme_override_colors/font_color = Color(1, 0.54, 0.04, 1)
+theme_override_fonts/font = SubResource("SubtitleFont")
+theme_override_font_sizes/font_size = 28
+text = "UNLICENSED"
+
+[node name="Menu" type="VBoxContainer" parent="Layout" unique_id=1045202716]
+layout_mode = 0
+offset_left = 129.0
+offset_top = 382.0
+offset_right = 509.0
+offset_bottom = 624.0
+theme = SubResource("MenuTheme")
+theme_override_constants/separation = 16
+
+[node name="Start" type="Button" parent="Layout/Menu" unique_id=261630902]
+custom_minimum_size = Vector2(380, 70)
+layout_mode = 2
+focus_neighbor_top = NodePath("../Exit")
+focus_neighbor_bottom = NodePath("../Exit")
+focus_next = NodePath("../Exit")
+focus_previous = NodePath("../Exit")
+mouse_default_cursor_shape = 2
+text = "开始游戏"
+alignment = 0
+
+[node name="Settings" type="Button" parent="Layout/Menu" unique_id=915747698]
+custom_minimum_size = Vector2(380, 70)
+layout_mode = 2
+focus_mode = 0
+disabled = true
+text = "设置"
+alignment = 0
+
+[node name="Exit" type="Button" parent="Layout/Menu" unique_id=1902844983]
+custom_minimum_size = Vector2(380, 70)
+layout_mode = 2
+focus_neighbor_top = NodePath("../Start")
+focus_neighbor_bottom = NodePath("../Start")
+focus_next = NodePath("../Start")
+focus_previous = NodePath("../Start")
+mouse_default_cursor_shape = 2
+text = "退出游戏"
+alignment = 0
+
+[node name="FocusBar" type="ColorRect" parent="Layout" unique_id=1852940438]
+layout_mode = 0
+offset_left = 91.0
+offset_top = 390.0
+offset_right = 101.0
+offset_bottom = 444.0
+mouse_filter = 2
+color = Color(1, 0.62, 0.05, 1)
+
+[node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=324128075]
+stream = ExtResource("title_music")
+volume_db = -12.0
+autoplay = true
+
+[node name="WeldingAudio" type="Node" parent="." unique_id=378257534]
+script = ExtResource("weld_audio")
+video_path = NodePath("../Background/Video")
+cue_times = PackedFloat32Array(0, 0.5833333, 2.4166667, 3.4583333, 4.9166665)
+cue_sounds = PackedInt32Array(0, 1, 0, 1, 0)
+
+[node name="Buzz0" type="AudioStreamPlayer" parent="WeldingAudio" unique_id=575918503]
+stream = ExtResource("buzz0")
+volume_db = 3.0
+
+[node name="Buzz1" type="AudioStreamPlayer" parent="WeldingAudio" unique_id=736603378]
+stream = ExtResource("buzz1")
+volume_db = 3.0
+
+[connection signal="finished" from="Background/Video" to="." method="_on_video_finished"]
+[connection signal="finished" from="Background/Video" to="WeldingAudio" method="reset_cycle"]
+[connection signal="focus_entered" from="Layout/Menu/Start" to="." method="_update_focus"]
+[connection signal="mouse_entered" from="Layout/Menu/Start" to="." method="_on_start_hovered"]
+[connection signal="pressed" from="Layout/Menu/Start" to="." method="_on_start_pressed"]
+[connection signal="focus_entered" from="Layout/Menu/Exit" to="." method="_update_focus"]
+[connection signal="mouse_entered" from="Layout/Menu/Exit" to="." method="_on_exit_hovered"]
+[connection signal="pressed" from="Layout/Menu/Exit" to="." method="_on_exit_pressed"]

@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/workshop/workshop_wall.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/upper_concrete_a = Color(0.55, 0.57, 0.56, 1)
+shader_parameter/upper_concrete_b = Color(0.63, 0.64, 0.61, 1)
+shader_parameter/lower_tile_a = Color(0.41, 0.48, 0.47, 1)
+shader_parameter/lower_tile_b = Color(0.48, 0.54, 0.52, 1)
+shader_parameter/tile_grout_color = Color(0.3, 0.35, 0.36, 1)
+shader_parameter/dado_trim_color = Color(0.3, 0.34, 0.36, 1)
+shader_parameter/cutaway_cap_color = Color(0.24, 0.27, 0.31, 1)
+shader_parameter/exterior_front_color = Color(0.28, 0.32, 0.38, 1)
+shader_parameter/wainscot_height = 1.12
+shader_parameter/wall_tile_size = Vector2(0.38, 0.24)
+shader_parameter/panel_width = 1.6

@@ -1,0 +1,168 @@
+[gd_scene format=3 uid="uid://cgnas8w7nfici"]
+
+[ext_resource type="Script" uid="uid://celn6yglnp3if" path="res://scripts/main/HD2DVisualTest.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://d8byygc3er2k" path="res://assets/models/apartment_shell.glb" id="2"]
+[ext_resource type="PackedScene" uid="uid://cjwmhkfe7ln1v" path="res://scenes/characters/Player3DTest.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/machines/SmartCrateWelder3D.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/environment/NeonBackdropRig.tscn" id="5"]
+[ext_resource type="Material" uid="uid://h0hcolycngdw" path="res://assets/materials/workshop/CyberBackgroundBlur.tres" id="6"]
+[ext_resource type="PackedScene" uid="uid://p6c423aije0h" path="res://assets/models/buildings/apartment_facade.glb" id="7"]
+[ext_resource type="Material" path="res://assets/materials/workshop/WorkshopFloor.tres" id="8"]
+[ext_resource type="Material" path="res://assets/materials/workshop/WorkshopWall.tres" id="9"]
+[ext_resource type="Material" path="res://assets/materials/workshop/WorkshopColumn.tres" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/environment/WorkshopBaseboards.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/environment/KowloonNeonSign3D.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/characters/XuZhixia3D.tscn" id="13_npc"]
+[ext_resource type="PackedScene" path="res://scenes/ui/task_order/TaskOrderHUD.tscn" id="14_hud"]
+[ext_resource type="PackedScene" path="res://scenes/logistics/RawMaterialDelivery3D.tscn" id="15_delivery"]
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.055, 0.075, 0.105, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.32156864, 0.4117647, 0.5058824, 1)
+ambient_light_energy = 0.42
+reflected_light_source = 1
+
+[sub_resource type="QuadMesh" id="CyberCityQuad"]
+material = ExtResource("6")
+size = Vector2(29, 16.32)
+
+[node name="HD2DVisualTest" type="Node3D" unique_id=268047932]
+script = ExtResource("1")
+floor_material = ExtResource("8")
+wall_material = ExtResource("9")
+column_material = ExtResource("10")
+
+[node name="Apartment" parent="." unique_id=137713468 instance=ExtResource("2")]
+
+[node name="WorkshopBaseboards" parent="." unique_id=749538062 instance=ExtResource("11")]
+
+[node name="ApartmentFacade" parent="." unique_id=2028838707 instance=ExtResource("7")]
+
+[node name="FacadeWindowGlowLight" type="OmniLight3D" parent="." unique_id=191903068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, -1.6, 1.05)
+light_color = Color(1, 0.64, 0.28, 1)
+light_energy = 0.45
+omni_range = 5.2
+omni_attenuation = 1.75
+
+[node name="SpotWelder3DTest" parent="." unique_id=203960901 instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -4.8)
+
+[node name="Player3DTest" parent="." unique_id=1389444526 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.05, -3.5)
+
+[node name="XuZhixia3D" parent="." unique_id=1620122153 instance=ExtResource("13_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0.05, -3.9296007)
+body_collision_radius = 0.22
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=738983477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 11.024, 9.3)
+current = true
+fov = 30.2
+size = 16.0
+near = 0.1
+far = 120.0
+
+[node name="WarmWorkshopLight" type="SpotLight3D" parent="." unique_id=1186117002]
+transform = Transform3D(1, 0, 0, 0, 0.1736515, 0.9848072, 0, -0.9848072, 0.1736515, 4.3, 2.7, -3.75)
+light_color = Color(1, 0.77, 0.46, 1)
+light_energy = 1.65
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 3.0
+spot_range = 8.4
+spot_attenuation = 1.2
+spot_angle = 72.0
+
+[node name="WarmWorkshopActivityLight" type="SpotLight3D" parent="." unique_id=791898514]
+transform = Transform3D(1, 0, 0, 0, 0.1736515, 0.9848072, 0, -0.9848072, 0.1736515, 7.3, 2.7, -3.75)
+light_color = Color(1, 0.78, 0.48, 1)
+light_energy = 1.3
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 3.0
+spot_range = 8.4
+spot_attenuation = 1.2
+spot_angle = 72.0
+
+[node name="Workshop1702BaseFill" type="Node3D" parent="." unique_id=565187783]
+
+[node name="WorkshopFillLightLeft" type="SpotLight3D" parent="Workshop1702BaseFill" unique_id=286528197]
+transform = Transform3D(1, 0, 0, 0, 0.24192213, 0.97029567, 0, -0.97029567, 0.24192213, 2.2, 2.68, -1.05)
+light_color = Color(1, 0.835294, 0.588235, 1)
+light_energy = 1.35
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 3.0
+spot_range = 9.4
+spot_attenuation = 1.2
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="WorkshopFillLightRight" type="SpotLight3D" parent="Workshop1702BaseFill" unique_id=1472519976]
+transform = Transform3D(1, 0, 0, 0, 0.24192213, 0.97029567, 0, -0.97029567, 0.24192213, 9, 2.68, -1.05)
+light_color = Color(1, 0.835294, 0.588235, 1)
+light_energy = 1.35
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 3.0
+spot_range = 9.4
+spot_attenuation = 1.2
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Workshop1702LampAnchors" type="Node3D" parent="." unique_id=1229228472]
+
+[node name="LampAnchor_Left" type="Marker3D" parent="Workshop1702LampAnchors" unique_id=1705173542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 2.75, -1.05)
+
+[node name="LampAnchor_WorkLeft" type="Marker3D" parent="Workshop1702LampAnchors" unique_id=89029789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 2.75, -3.75)
+
+[node name="LampAnchor_WorkRight" type="Marker3D" parent="Workshop1702LampAnchors" unique_id=1525153634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 2.75, -3.75)
+
+[node name="LampAnchor_Right" type="Marker3D" parent="Workshop1702LampAnchors" unique_id=549610773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.75, -1.05)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=379287689]
+environment = SubResource("Environment")
+
+[node name="NeonBackdropRig" parent="." unique_id=857470311 instance=ExtResource("5")]
+
+[node name="KowloonNeonSign3D" parent="." unique_id=1257054186 instance=ExtResource("12")]
+transform = Transform3D(1.485324, 0, -0.20931467, 0, 1.5, 0, 0.20931467, 0, 1.485324, 18.275, 3.92, -9.6)
+
+[node name="CyberCityBackground" type="MeshInstance3D" parent="." unique_id=976046850]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -17.345673)
+cast_shadow = 0
+ignore_occlusion_culling = true
+mesh = SubResource("CyberCityQuad")
+
+[node name="Instructions" type="CanvasLayer" parent="." unique_id=1083714675]
+
+[node name="Label" type="Label" parent="Instructions" unique_id=624423921]
+offset_left = 16.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -58.0
+offset_bottom = -12.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+text = "HD-2D Visual Test | WASD: move | 120% character | Y-Billboard"
+
+[node name="TaskOrderHUD" parent="." instance=ExtResource("14_hud")]
+
+[node name="RawMaterialDelivery3D" parent="." instance=ExtResource("15_delivery")]
+position = Vector3(2.3, 0, -1.8)
+
+[connection signal="order_accepted" from="XuZhixia3D" to="TaskOrderHUD" method="set_order"]
+[connection signal="order_accepted" from="XuZhixia3D" to="RawMaterialDelivery3D" method="supply_order"]

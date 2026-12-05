@@ -1,0 +1,27 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://scenes/machines/SpotWelder3DTest.tscn" id="welder"]
+[ext_resource type="Script" path="res://scripts/logistics/Conveyor3D.gd" id="belt"]
+[ext_resource type="PackedScene" path="res://scenes/logistics/CrateDock3D.tscn" id="dock"]
+[ext_resource type="PackedScene" path="res://scenes/logistics/SmartCrate.tscn" id="crate"]
+[node name="SmartCrateWelder3D" instance=ExtResource("welder")]
+production_enabled = true
+[node name="InputBelt" type="Node3D" parent="."]
+script = ExtResource("belt")
+start = Vector3(-1.36, 0.76, 0.045)
+end = Vector3(-0.7, 0.76, 0.045)
+[node name="OutputBelt" type="Node3D" parent="."]
+script = ExtResource("belt")
+accepted_kind = &"battery_set"
+start = Vector3(0.72, 0.76, 0.045)
+end = Vector3(1.38, 0.76, 0.045)
+[node name="InputDock" parent="." instance=ExtResource("dock")]
+position = Vector3(-1.72, 0, 0.045)
+belt_path = NodePath("../InputBelt")
+[node name="OutputDock" parent="." instance=ExtResource("dock")]
+position = Vector3(1.72, 0, 0.045)
+is_input = false
+crate_capacity = 3
+belt_path = NodePath("../OutputBelt")
+[node name="SmartCrate" parent="OutputDock" instance=ExtResource("crate")]
+item_kind = &"battery_set"
+capacity = 3

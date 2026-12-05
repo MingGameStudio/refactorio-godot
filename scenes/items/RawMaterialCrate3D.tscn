@@ -1,3 +1,0 @@
-[gd_scene format=3]
-[ext_resource type="PackedScene" path="res://scenes/items/SmartCrate.tscn" id="base"]
-[node name="RawMaterialCrate3D" instance=ExtResource("base")]

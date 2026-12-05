@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/ui/task_order/TaskOrderUI.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/ui/TaskOrderUI.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/Panel.svg" id="panel"]
 [ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/Indicator.svg" id="indicator"]
 [ext_resource type="Texture2D" path="res://assets/UI/TaskOrder/Stripes.svg" id="stripes"]
