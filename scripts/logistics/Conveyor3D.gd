@@ -8,13 +8,14 @@ extends Node3D
 var item_kind: StringName = &""
 var order_id: String = ""
 var progress: float = 0.0
-var visual: Sprite3D
+const CELL_MODEL: PackedScene = preload("res://assets/models/items/BatteryCell.glb")
+const PACK_MODEL: PackedScene = preload("res://assets/models/items/BatteryPack.glb")
+var visual: Node3D
 
 func _ready() -> void:
-	visual = Sprite3D.new()
-	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	visual.texture = preload("res://assets/Source.png") if accepted_kind == &"raw_cells" else preload("res://assets/BatterySet.png")
-	visual.pixel_size = 0.28 / visual.texture.get_height()
+	# Models are authored at belt scale, Y-up with their origin on the bottom.
+	visual = (CELL_MODEL if accepted_kind == &"raw_cells" else PACK_MODEL).instantiate()
+	visual.name = "ItemVisual"
 	visual.hide()
 	add_child(visual)
 

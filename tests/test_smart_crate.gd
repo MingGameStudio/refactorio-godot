@@ -112,7 +112,9 @@ func run() -> void:
 	await frames(30)
 	check(remaining == 3 and raw.quantity == remaining, "Blocked belt pauses loading without losing material")
 	# Removing a docked crate pauses it; replacing resumes the same inventory.
-	player.global_position = inlet.global_position + Vector3(0, 0.05, 0.8)
+	# Grid alignment brings the inlet 2 cm nearer the housing. Approach from
+	# its outer side so the right-hand carried proxy clears the machine.
+	player.global_position = inlet.global_position + Vector3(-0.08, 0.05, 0.8)
 	await frames()
 	press_e()
 	await create_timer(0.3).timeout
@@ -168,7 +170,7 @@ func run() -> void:
 	welder.output_belt.remove_item()
 	await wait_for(func(): return not welder.output_pending, "Clearing belt releases pending product")
 	# Reuse the emptied input box as the output box: role follows placement.
-	player.global_position = inlet.global_position + Vector3(0, 0.05, 0.8)
+	player.global_position = inlet.global_position + Vector3(-0.08, 0.05, 0.8)
 	await frames()
 	press_e()
 	await create_timer(0.3).timeout

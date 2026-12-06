@@ -24,6 +24,8 @@ const PART_TRAVEL := [0.70, 0.70, 0.28, 0.70]
 
 func _ready() -> void:
 	super._ready()
+	# Each deployed box has its own collision height, matching its moving lid.
+	collider.shape = collider.shape.duplicate()
 	var model := get_node("Visual/Model")
 	for part_name in ["LidAssembly", "UpperSleeve", "LowerSleeve", "TransferPlatform"]:
 		var part := model.find_child(part_name, true, false) as Node3D
@@ -42,8 +44,15 @@ func set_deployed(deployed: bool) -> void:
 
 func _apply_extension(value: float) -> void:
 	_extension = value
+	var height := 0.5112 + 0.42 * value
+	(collider.shape as BoxShape3D).size.y = height
+	collider.position.y = height * 0.5
 	for i in _moving_parts.size():
 		_moving_parts[i].position = _closed_positions[i] + Vector3.UP * PART_TRAVEL[i] * value
+
+func is_step_surface_ready() -> bool:
+	return holder == null and not _pickup_pending and collision_layer != 0 and (
+		_deployment_tween == null or not _deployment_tween.is_running())
 
 func configure(kind: StringName, limit: int, count: int = 0) -> bool:
 	if not is_empty() or limit <= 0 or count < 0 or count > limit or kind == &"":

@@ -7,18 +7,18 @@
 production_enabled = true
 [node name="InputBelt" type="Node3D" parent="."]
 script = ExtResource("belt")
-start = Vector3(-1.36, 0.76, 0.045)
-end = Vector3(-0.7, 0.76, 0.045)
+start = Vector3(-1.25, 0.5625, 0.045)
+end = Vector3(-0.85, 0.5625, 0.045)
 [node name="OutputBelt" type="Node3D" parent="."]
 script = ExtResource("belt")
 accepted_kind = &"battery_set"
-start = Vector3(0.72, 0.76, 0.045)
-end = Vector3(1.38, 0.76, 0.045)
+start = Vector3(0.9, 0.5625, 0.045)
+end = Vector3(1.21, 0.5625, 0.045)
 [node name="InputDock" parent="." instance=ExtResource("dock")]
-position = Vector3(-1.72, 0, 0.045)
+position = Vector3(-1.7, 0, 0.125)
 belt_path = NodePath("../InputBelt")
 [node name="OutputDock" parent="." instance=ExtResource("dock")]
-position = Vector3(1.72, 0, 0.045)
+position = Vector3(1.7, 0, 0.125)
 is_input = false
 crate_capacity = 3
 belt_path = NodePath("../OutputBelt")

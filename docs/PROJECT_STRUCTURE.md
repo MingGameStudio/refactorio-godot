@@ -32,7 +32,7 @@ refactorio-godot/
 │   ├── characters/              # 玩家运动/持物、NPC 接单和结算
 │   ├── environment/             # 霓虹招牌控制
 │   ├── ui/                      # 订单 UI、资源数据类、对话与立绘
-│   └── grid/                    # 保留的旧网格工具，当前主流程未接入
+│   └── grid/                    # WorkshopGrid 3D 逻辑网格与调试视图；保留旧 2D 工具
 ├── tests/                       # 六个当前自动化测试入口
 │   └── .runtime/                # 本地截图/日志，Git 忽略，Godot 不扫描
 ├── docs/                        # 目录、测试、物流、订单 UI、素材来源和审核
@@ -78,7 +78,7 @@ assets 还保留原有 Backgrounds、Videos、Worker 等分类；未重新命名
 - legacy_2d 的旧 AutoWorker、演示和测试代码原样保留；旧 res:// 路径是历史快照，有缺失依赖，不能直接运行。本次仅更新存档 README 中当前入口的导航。
 - 四份 Main 场景临时备份移入 legacy_2d/recovery，内容未改，恢复价值尚未确认。
 - DialogueUI、OpeningPortrait 及其动画资源是保留组件，当前主流程未引用；它们仍保持资源引用完整，没有作为废弃内容删除。
-- scripts/grid 是旧 2D 占用、碰撞和深度工具，尚未迁移到 3D。旧灰度 Shader 和配音资源也保留。
+- scripts/grid 中的旧 2D 占用、碰撞和深度工具保持原样；新增的 WorkshopGrid 是独立 3D 逻辑网格，见 [WORKSHOP_GRID.md](WORKSHOP_GRID.md)。旧灰度 Shader 和配音资源也保留。
 - assets/Box.png、WorkerSprites/WorkerWalk0、WorkerInteract/WorkerWork 动画、FinishedTask/OngoingTask 图标，以及 .blend1 和制作版本的用途仍待确认；本次未删除。
 - RESOURCE_AUDIT.md 保存历史审核与清理记录，其中历史旧路径不代表当前目录；请以本文件和 FILE_MOVES.md 为当前导航。
 - ORDER_UI.md 部分文字来自早期 UI 开发阶段，功能现状以 LOGISTICS.md 及当前测试为准；本次不借目录整理改写功能规格。

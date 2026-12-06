@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/XuZhixia3D.tscn" id="13_npc"]
 [ext_resource type="PackedScene" path="res://scenes/ui/task_order/TaskOrderHUD.tscn" id="14_hud"]
 [ext_resource type="PackedScene" path="res://scenes/logistics/RawMaterialDelivery3D.tscn" id="15_delivery"]
+[ext_resource type="PackedScene" path="res://scenes/environment/WorkshopGrid.tscn" id="16_grid"]
 
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
@@ -36,6 +37,8 @@ column_material = ExtResource("10")
 
 [node name="Apartment" parent="." unique_id=137713468 instance=ExtResource("2")]
 
+[node name="WorkshopGrid" parent="." instance=ExtResource("16_grid")]
+
 [node name="WorkshopBaseboards" parent="." unique_id=749538062 instance=ExtResource("11")]
 
 [node name="ApartmentFacade" parent="." unique_id=2028838707 instance=ExtResource("7")]
@@ -48,7 +51,7 @@ omni_range = 5.2
 omni_attenuation = 1.75
 
 [node name="SpotWelder3DTest" parent="." unique_id=203960901 instance=ExtResource("4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -4.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.675, 0, -4.8)
 
 [node name="Player3DTest" parent="." unique_id=1389444526 instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.05, -3.5)
@@ -162,7 +165,7 @@ text = "HD-2D Visual Test | WASD: move | 120% character | Y-Billboard"
 [node name="TaskOrderHUD" parent="." instance=ExtResource("14_hud")]
 
 [node name="RawMaterialDelivery3D" parent="." instance=ExtResource("15_delivery")]
-position = Vector3(2.3, 0, -1.8)
+position = Vector3(2.125, 0, -2.125)
 
 [connection signal="order_accepted" from="XuZhixia3D" to="TaskOrderHUD" method="set_order"]
 [connection signal="order_accepted" from="XuZhixia3D" to="RawMaterialDelivery3D" method="supply_order"]

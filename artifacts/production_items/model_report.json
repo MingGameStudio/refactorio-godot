@@ -1,0 +1,43 @@
+{
+  "BatteryCell": {
+    "triangles": 584,
+    "blender_bounds": [
+      [
+        -0.10622,
+        0.10622
+      ],
+      [
+        -0.109,
+        0.10622
+      ],
+      [
+        -0.0,
+        0.35
+      ]
+    ],
+    "origin": "bottom center",
+    "file": "assets\\models\\items\\BatteryCell.glb"
+  },
+  "BatteryPack": {
+    "triangles": 396,
+    "blender_bounds": [
+      [
+        -0.16,
+        0.16
+      ],
+      [
+        -0.124,
+        0.121
+      ],
+      [
+        0.0,
+        0.2205
+      ]
+    ],
+    "origin": "bottom center",
+    "file": "assets\\models\\items\\BatteryPack.glb"
+  },
+  "belt_surface_y": 0.5575,
+  "item_base_y": 0.5625,
+  "note": "Blender Z-up exported to Godot Y-up; one mesh per item, no textures, lights or collisions."
+}
