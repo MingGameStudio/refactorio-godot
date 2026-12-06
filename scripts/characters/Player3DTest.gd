@@ -139,6 +139,9 @@ func can_pickup_item(item: Node3D) -> bool:
 func pickup_item(item: Node3D) -> bool:
 	if not item.can_interact(self) or not _carry_fits(item, _carry_pose(sprite.flip_h)):
 		return false
+	# Some items must finish closing before they can attach to the carry anchor.
+	if item.has_method("prepare_pickup") and item.prepare_pickup(self):
+		return true
 	carried_item = item
 	carried_collision.shape = item.collider.shape.duplicate()
 	item.attach_to(self, carry_anchor)

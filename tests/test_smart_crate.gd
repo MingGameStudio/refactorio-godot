@@ -53,10 +53,34 @@ func run() -> void:
 	welder.output_belt.travel_time = 0.05
 	await frames()
 	check(output is SmartCrate and output.is_empty() and output.capacity == 3, "An empty output crate is present before acceptance")
+	await create_timer(0.3).timeout
+	check_pose(output, true)
+	# Closing stays at the dock; pickup occurs only after the animation.
+	player.global_position = outlet.global_position + Vector3(0, 0.05, 0.8)
+	await frames()
+	check(player.pickup_item(output), "Request pickup of deployed crate")
+	check(not player.is_carrying() and outlet.crate == output, "Closing crate remains docked")
+	check(not player.pickup_item(output), "Repeated pickup is rejected while closing")
+	await create_timer(0.06).timeout
+	var lid = output.get_node("Visual/Model").find_child("LidAssembly", true, false)
+	check(lid.position.y > 0.0 and lid.position.y < 0.69, "Crate closes in place")
+	check(not player.is_carrying(), "Player waits for closing")
+	await create_timer(0.3).timeout
+	check(player.carried_item == output and outlet.crate == null, "Closed crate attaches automatically")
+	check_pose(output, false)
+	outlet.register_crate(player.release_carried_item(outlet, outlet.global_transform))
+	await create_timer(0.3).timeout
+	# Walking away while closing cancels pickup and restores transfer readiness.
+	check(player.pickup_item(output), "Request pickup before walking away")
+	player.global_position += Vector3(0, 0, 4)
+	await create_timer(0.6).timeout
+	check(not player.is_carrying() and outlet.crate == output, "Distant player cannot pick up after closing")
+	check_pose(output, true)
 	check(not welder.start_welding(), "No free production without cells")
 	player.global_position = outlet.global_position + Vector3(0, 0.05, 0.8)
 	await frames()
 	press_e()
+	await create_timer(0.3).timeout
 	check(player.carried_item == output, "Empty output crate can be picked up before acceptance")
 	player.position = npc.position + Vector3(1, 0.05, 0)
 	await frames()
@@ -80,6 +104,9 @@ func run() -> void:
 	check(inlet.can_interact(player), "Input endpoint is reachable while carrying")
 	press_e()
 	check(not player.is_carrying() and inlet.crate == raw, "E places the same crate at the input")
+	check_pose(raw, false)
+	await frames(1)
+	check(raw.quantity == 6, "Input waits for deployment before feeding")
 	await wait_for(func(): return welder.cells == 2 and welder.input_belt.is_at_end(), "Input fills machine and backs up")
 	var remaining: int = raw.quantity
 	await frames(30)
@@ -88,6 +115,7 @@ func run() -> void:
 	player.global_position = inlet.global_position + Vector3(0, 0.05, 0.8)
 	await frames()
 	press_e()
+	await create_timer(0.3).timeout
 	check(player.carried_item == raw and inlet.crate == null and raw.dock == null, "Picking up detaches the dock")
 	await frames()
 	check(raw.quantity == remaining, "Held crate does not feed")
@@ -111,9 +139,12 @@ func run() -> void:
 	player.global_position = outlet.global_position + Vector3(0, 0.05, 0.8)
 	await frames()
 	press_e()
+	await create_timer(0.3).timeout
 	check(player.carried_item == output and outlet.crate == null, "E picks up full output crate")
 	await frames(12)
 	check(welder.output_belt.is_at_end(), "Absent receiver keeps belt blocked")
+	await create_timer(0.3).timeout
+	check_pose(output, false)
 	player.global_position = npc.global_position + Vector3(0, 0.05, 1)
 	await frames()
 	output.order_id = "wrong"
@@ -140,6 +171,7 @@ func run() -> void:
 	player.global_position = inlet.global_position + Vector3(0, 0.05, 0.8)
 	await frames()
 	press_e()
+	await create_timer(0.3).timeout
 	check(player.carried_item == raw, "Empty input crate remains reusable")
 	player.global_position = outlet.global_position + Vector3(0, 0.05, 0.95)
 	await frames()
@@ -149,6 +181,17 @@ func run() -> void:
 	await frames()
 	print("SMART CRATE RESULT: %d failures" % failures)
 	quit(0 if failures == 0 else 1)
+
+func check_pose(crate: Node3D, deployed: bool) -> void:
+	var names := ["LidAssembly", "UpperSleeve", "LowerSleeve", "TransferPlatform"]
+	var travel := [0.70, 0.70, 0.28, 0.70]
+	for i in names.size():
+		var part = crate.get_node("Visual/Model").find_child(names[i], true, false)
+		check(part != null, "Model includes moving part: " + names[i])
+		if part != null:
+			var expected: Vector3 = Vector3.UP * travel[i] if deployed else Vector3.ZERO
+			check(part.position.is_equal_approx(expected), names[i] + " reaches the requested pose")
+			check(part.rotation.is_equal_approx(Vector3.ZERO), names[i] + " stays horizontal")
 
 
 

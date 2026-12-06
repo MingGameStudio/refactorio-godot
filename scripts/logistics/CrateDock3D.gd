@@ -19,6 +19,7 @@ func _ready() -> void:
 func register_crate(value: SmartCrate) -> void:
 	crate = value
 	crate.dock = self
+	crate.set_deployed(true)
 	crate_placed.emit(crate)
 
 func can_interact(player: Node3D) -> bool:
